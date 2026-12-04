@@ -1,0 +1,41 @@
+# Vorlage fuer den Server. Nach /opt/website/ kopieren.
+services:
+  website:
+    image: ghcr.io/octocat/homelab-website:latest
+    container_name: website
+    restart: unless-stopped
+    labels:
+      # Nur relevant, wenn Watchtower unten aktiviert ist
+      - com.centurylinklabs.watchtower.enable=true
+    networks:
+      - npm
+    # Standardmaessig KEIN veroeffentlichter Port: Nginx Proxy Manager erreicht
+    # den Container im gemeinsamen Netzwerk ueber website:80.
+    # Alternative ohne gemeinsames Netzwerk (nur lokal erreichbar):
+    # ports:
+    #   - "127.0.0.1:8080:80"
+
+  # Optional: automatische Updates. Aktualisiert nur Container mit dem Label
+  # com.centurylinklabs.watchtower.enable=true (also nur "website").
+  # watchtower:
+  #   image: containrrr/watchtower
+  #   container_name: website-watchtower
+  #   restart: unless-stopped
+  #   volumes:
+  #     - /var/run/docker.sock:/var/run/docker.sock
+  #     # Nur bei privatem Image (nach "docker login ghcr.io"):
+  #     # - /root/.docker/config.json:/config.json:ro
+  #   environment:
+  #     - WATCHTOWER_LABEL_ENABLE=true
+  #     - WATCHTOWER_POLL_INTERVAL=300
+  #     - WATCHTOWER_CLEANUP=true
+
+networks:
+  npm:
+    # Das bereits vorhandene Docker-Netzwerk von Nginx Proxy Manager.
+    # Namen herausfinden:
+    #   docker network ls
+    #   docker inspect <npm-container> --format '{{json .NetworkSettings.Networks}}'
+    # Oft heisst es "npm_default" -- hier ggf. anpassen.
+    name: npm_default
+    external: true
