@@ -443,11 +443,12 @@ const HELP_INTENTS = [
       chips: [CHIP.contact(), CHIP.about()] }) },
 
   { id: 'about', weak: ['max'], words: ['ausbildung', 'beruf', 'about', 'hobby', 'hobbys', 'person', 'interessen'],
-    phrases: ['wer ist', 'who is', 'erzahl was uber', 'tell me about', 'uber max', 'about max'],
+    phrases: ['wer ist', 'who is', 'erzahl was uber', 'tell me about', 'uber max', 'about max', 'about you', 'uber dich'],
     answer: () => ({ parts: [
       T(L('Max bastelt gern an Servern.', 'Max likes to tinker with servers.')),
       T(L('Das hier ist ein Beispieltext.', 'This is sample text.')),
-      T(L('Am meisten Spaß macht ihm das Ausprobieren.', 'What he enjoys most is trying things out.')),
+      T(L('Am meisten Spaß macht ihm das Ausprobieren. In der Shell kannst du dich auch selbst umsehen.', 'What he enjoys most is trying things out. You can also look around yourself in the shell.')),
+      A([act(L('Shell: ls ~', 'Shell: ls ~'), 'cmd', 'ls ~')]),
     ], chips: [CHIP.work(), CHIP.hw(), CHIP.contact()] }) },
 
   { id: 'site', words: ['framework', 'stack', 'quellcode', 'sourcecode', 'gebaut', 'built', 'webseite', 'website', 'homepage'], weak: ['seite', 'site'],

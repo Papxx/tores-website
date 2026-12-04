@@ -110,7 +110,7 @@ export function registerCommand(name, fn, { hidden = false } = {}) {
 }
 
 // Standard: erstes Wort = Befehle, danach = Bereiche
-const defaultCompleter = (input) => {
+export const defaultCompleter = (input) => {
   const parts = input.split(/\s+/);
   const last = parts[parts.length - 1].toLowerCase();
   const pool = parts.length === 1 ? Object.keys(commands).filter(c => !hiddenCommands.has(c)) : sectionIds;
@@ -157,7 +157,8 @@ export function initShell() {
       if (matches.length === 1) {
         e.preventDefault();
         parts[parts.length - 1] = matches[0];
-        shellInput.value = parts.join(' ') + ' ';
+        // Ordner enden auf "/": ohne Leerzeichen, damit man weitertippen kann
+        shellInput.value = parts.join(' ') + (matches[0].endsWith('/') ? '' : ' ');
       } else if (matches.length > 1) {
         e.preventDefault();
         print(matches.join('  '));

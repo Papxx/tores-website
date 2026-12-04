@@ -13,6 +13,7 @@ import { initShell, boot } from './modules/shell.js';
 import { initHelpbot } from './modules/helpbot.js';
 import { setTheme } from './modules/theme.js';
 import { initKonami } from './modules/matrix.js';
+import { initFsCommands } from './fs/commands.js';
 
 // =================================================================
 // START
@@ -28,6 +29,7 @@ onLangChange(renderNowPlaying);
 initLangToggle();
 initCopyButtons();
 initShell();
+initFsCommands();
 initHelpbot();
 initKonami();
 
