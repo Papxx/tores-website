@@ -14,6 +14,7 @@ import { initHelpbot } from './modules/helpbot.js';
 import { setTheme } from './modules/theme.js';
 import { initKonami } from './modules/matrix.js';
 import { initFsCommands } from './fs/commands.js';
+import { initAchievements } from './achievements/ui.js';
 
 // =================================================================
 // START
@@ -32,6 +33,7 @@ initShell();
 initFsCommands();
 initHelpbot();
 initKonami();
+initAchievements();
 
 $('year').textContent = new Date().getFullYear();
 if (store.get('theme') && store.get('theme') !== 'green') setTheme(store.get('theme'));

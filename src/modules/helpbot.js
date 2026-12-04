@@ -710,7 +710,7 @@ export function askHelp(question, { silent = false } = {}) {
     addEl('msg user', esc(q));
     addEl('msg-time user', nowTime());
   }
-  emit('help:ask', q);
+  if (!silent) emit('help:ask', q);
   showAnswer(understand(q));
 }
 

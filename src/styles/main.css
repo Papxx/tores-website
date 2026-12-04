@@ -712,3 +712,24 @@
     html { scroll-behavior: auto; }
     .cursor, .np-bars span, .status-dot.checking { animation: none !important; }
   }
+
+/* --- Erfolge (Toasts, unten links; sitzen über der Shell-Zeile, weit weg vom Hilfe-Button rechts) --- */
+#toasts {
+  position: fixed; left: 14px; bottom: 14px; z-index: 35;
+  display: flex; flex-direction: column; gap: 8px;
+  width: min(280px, calc(100vw - 130px)); pointer-events: none;
+}
+.toast {
+  display: flex; flex-direction: column; gap: 2px;
+  font-size: 12px; color: var(--text); background: var(--bg-panel);
+  border: 1px solid var(--accent-dim); border-left: 3px solid var(--accent);
+  padding: 8px 12px;
+  box-shadow: 0 0 18px rgba(var(--glow-rgb), 0.2), 0 10px 30px -10px rgba(0, 0, 0, 0.9);
+  animation: toast-in 0.25s ease-out;
+}
+.toast.no-anim { animation: none; }
+.toast-head { font-size: 10px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; }
+.toast-title { font-weight: 600; }
+.toast-desc { color: var(--text-dim); }
+@keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .toast { animation: none; } }
