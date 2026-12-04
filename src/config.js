@@ -94,8 +94,7 @@ const CONFIG = {
           "commit 0000003",
           "Date:   TODO: JJJJ-MM-TT",
           "    TODO: Start",
-        ].join("
-"),
+        ].join("\n"),
         en: [
           "TODO: timeline, git log style",
           "",
@@ -110,17 +109,12 @@ const CONFIG = {
           "commit 0000003",
           "Date:   TODO: YYYY-MM-DD",
           "    TODO: start",
-        ].join("
-"),
+        ].join("\n"),
       },
     },
     "funfacts.txt": {
-      de: "TODO: Ein paar lustige Fakten über dich.
-- TODO: Fun Fact 1
-- TODO: Fun Fact 2",
-      en: "TODO: A few fun facts about you.
-- TODO: fun fact 1
-- TODO: fun fact 2",
+      de: "TODO: Ein paar lustige Fakten über dich.\n- TODO: Fun Fact 1\n- TODO: Fun Fact 2",
+      en: "TODO: A few fun facts about you.\n- TODO: fun fact 1\n- TODO: fun fact 2",
     },
   },
 
@@ -145,8 +139,7 @@ const CONFIG = {
       "",
       "BUGS",
       "    TODO: Bekannte Macken (z. B. zu viele Projekte gleichzeitig).",
-    ].join("
-"),
+    ].join("\n"),
     en: [
       "NAME",
       "    max - TODO: short description",
@@ -159,8 +152,7 @@ const CONFIG = {
       "",
       "BUGS",
       "    TODO: Known quirks (e.g. too many projects at once).",
-    ].join("
-"),
+    ].join("\n"),
   },
 
   // Spotify-Proxy für "Now Playing"
