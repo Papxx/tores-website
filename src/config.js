@@ -72,6 +72,97 @@ const CONFIG = {
     ]},
   ],
 
+  // Dateien für das Terminal (Befehle ls / cd / cat / tree).
+  // Eine Datei ist ein Objekt mit Text auf Deutsch (de) und Englisch (en).
+  // Alles andere ist ein Ordner: ein Objekt, das Namen auf Dateien oder weitere Ordner abbildet.
+  // Neue Datei: Zeile kopieren, Namen und Texte anpassen. Neuer Ordner: { "name": { ... } }.
+  // Texte mit "TODO:" sind Platzhalter, die du noch ersetzen solltest.
+  files: {
+    unterlagen: {
+      "log.txt": {
+        de: [
+          "TODO: Zeitleiste, im Stil von git log",
+          "",
+          "commit 0000001  (HEAD -> main)",
+          "Date:   TODO: JJJJ-MM-TT",
+          "    TODO: Ende",
+          "",
+          "commit 0000002",
+          "Date:   TODO: JJJJ-MM-TT",
+          "    TODO: Mitte",
+          "",
+          "commit 0000003",
+          "Date:   TODO: JJJJ-MM-TT",
+          "    TODO: Start",
+        ].join("
+"),
+        en: [
+          "TODO: timeline, git log style",
+          "",
+          "commit 0000001  (HEAD -> main)",
+          "Date:   TODO: YYYY-MM-DD",
+          "    TODO: end",
+          "",
+          "commit 0000002",
+          "Date:   TODO: YYYY-MM-DD",
+          "    TODO: middle",
+          "",
+          "commit 0000003",
+          "Date:   TODO: YYYY-MM-DD",
+          "    TODO: start",
+        ].join("
+"),
+      },
+    },
+    "funfacts.txt": {
+      de: "TODO: Ein paar lustige Fakten über dich.
+- TODO: Fun Fact 1
+- TODO: Fun Fact 2",
+      en: "TODO: A few fun facts about you.
+- TODO: fun fact 1
+- TODO: fun fact 2",
+    },
+  },
+
+  // Skills für den Skill-Befehl: level von 0 bis 100.
+  skills: [
+    { name: "linux",  level: 72 },
+    { name: "docker", level: 60 },
+    { name: "ahnung", level: 12 },
+  ],
+
+  // Man-Page (Befehl man): Text auf Deutsch und Englisch.
+  man: {
+    de: [
+      "NAME",
+      "    max - TODO: kurze Beschreibung",
+      "",
+      "SYNOPSIS",
+      "    max [--hilfe] [TODO: Optionen]",
+      "",
+      "DESCRIPTION",
+      "    TODO: Was macht diese Person, woran bastelt sie gerade?",
+      "",
+      "BUGS",
+      "    TODO: Bekannte Macken (z. B. zu viele Projekte gleichzeitig).",
+    ].join("
+"),
+    en: [
+      "NAME",
+      "    max - TODO: short description",
+      "",
+      "SYNOPSIS",
+      "    max [--help] [TODO: options]",
+      "",
+      "DESCRIPTION",
+      "    TODO: What does this person do, what are they working on?",
+      "",
+      "BUGS",
+      "    TODO: Known quirks (e.g. too many projects at once).",
+    ].join("
+"),
+  },
+
   // Spotify-Proxy für "Now Playing"
   spotifyProxyUrl: "https://example.com/now-playing",
 };
