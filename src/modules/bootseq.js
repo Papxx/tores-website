@@ -51,6 +51,8 @@ export async function runBootSequence(mode, { ready } = {}) {
   evts.forEach(e => document.addEventListener(e, onSkip, { passive: true }));
 
   root.classList.add('bootseq');
+  const srEl = $('boot-sr');
+  if (srEl) srEl.textContent = t().bootStarting;
   const add = (html) => {
     const row = document.createElement('div');
     row.innerHTML = html;
