@@ -11,7 +11,8 @@ import { initSkinViewer } from './modules/skin.js';
 import { initSectionObserver } from './modules/sections.js';
 import { initShell } from './modules/shell.js';
 import { boot } from './modules/boot.js';
-import { bootMode, runBootSequence } from './modules/bootseq.js';
+import { runBootSequence } from './modules/bootseq.js';
+import { bootMode } from './modules/bootlogic.js';
 import { initHelpbot } from './modules/helpbot.js';
 import { setTheme } from './modules/theme.js';
 import { initKonami } from './modules/matrix.js';
@@ -50,7 +51,9 @@ loadProjects();
 scheduleRotation();
 
 // Boot-Sequenz läuft inline im #about; danach tippt boot() "whoami"
-runBootSequence(bootMode({ seen: store.get('bootSeen') === '1', reduceMotion }), { ready: firstChecks }).then(boot, boot);
+let sessionBooted = false;
+try { sessionBooted = sessionStorage.getItem('booted') === '1'; } catch {}
+runBootSequence(bootMode({ seen: store.get('bootSeen') === '1', sessionBooted, reduceMotion }), { ready: firstChecks }).then(boot, boot);
 
 setInterval(() => { if (!document.hidden) refreshServices(); }, SERVICE_REFRESH_MS);
 setInterval(() => { if (!document.hidden) refreshMinecraft(); }, MC_REFRESH_MS);

@@ -104,7 +104,9 @@ const act = (label, kind, value) => ({ label, kind, value });
 const statusWord = (st) => t()[st] || st;
 
 function serverCard(i) {
-  const s = minecraftServers[i], st = mcState[i], d = st.data;
+  const s = minecraftServers[i], st = mcState[i];
+  if (!s || !st) return '';
+  const d = st.data;
   const addr = `${s.host}:${s.port}`;
   const players = d?.players?.list?.map(p => p.name).filter(Boolean) || [];
   const info = st.status === 'online'
@@ -562,7 +564,15 @@ function scoreIntent(intent, c) {
   return score;
 }
 
+// Die Serverliste ist dynamisch (AMP): der Index in mem.ent kann veralten. Server per Name neu auflösen.
+function refreshMemEnt() {
+  if (mem.ent?.type !== 'server') return;
+  const i = mem.ent.name != null ? minecraftServers.findIndex(s => s.name === mem.ent.name) : -1;
+  mem.ent = i < 0 ? null : { ...mem.ent, index: i };
+}
+
 function understand(raw) {
+  refreshMemEnt();
   const c = { raw, tokens: tokenize(raw), qflat: flat(raw) };
   c.ents = findEntities(c.tokens, c.qflat);
   const scored = HELP_INTENTS.map(intent => ({ intent, score: scoreIntent(intent, c) })).sort((a, b) => b.score - a.score);
@@ -600,6 +610,7 @@ function run(intent, c) {
   const res = intent.answer(c) || { parts: [] };
   mem.last = intent.id;
   mem.ent = res.ent || (c.ents[0] && SAME_DOMAIN[c.ents[0].type]?.includes(intent.id) ? c.ents[0] : null);
+  if (mem.ent?.type === 'server') mem.ent = { ...mem.ent, name: minecraftServers[mem.ent.index]?.name };
   mem.strikes = 0;
   if (res.actions?.length) res.parts.push(A(res.actions));
   return res;
@@ -785,6 +796,10 @@ export function initHelpbot() {
     else if (kind === 'theme') { setTheme(val); addEl('msg-note', esc(t().themeSet(val))); helpSave(); }
     else if (kind === 'crt') { commands.crt(); addEl('msg-note', esc(document.documentElement.classList.contains('crt') ? t().crtOn.split('.')[0] : t().crtOff)); helpSave(); }
     else if (kind === 'shell') { closeOnMobile(); $('shell').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' }); shellInput.focus({ preventScroll: true }); }
-    else if (kind === 'cmd') { closeHelp(); runCommand(val); }
+    else if (kind === 'cmd') {
+      closeHelp();
+      if (val !== 'snake' && val !== 'matrix') $('shell').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+      runCommand(val);
+    }
   });
 }

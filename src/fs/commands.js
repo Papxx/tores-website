@@ -39,6 +39,7 @@ function ls(arg) {
   if (node === undefined) { print(esc(t().fsNoEntry(arg)), 'err'); return; }
   if (isFile(node)) { print(esc(segs[segs.length - 1])); return; }
   const items = listDir(tree, segs);
+  if (!items.length && segs[0] === 'minecraft') { print(esc(t().mcNone)); return; }
   print(items.map((e) => {
     const label = esc(e.name + (e.dir ? '/' : ''));
     return segs.length === 0 && sectionIds.includes(e.name) ? `<a href="#${e.name}">${label}</a>` : label;
@@ -72,8 +73,8 @@ function cat(arg) {
   }
   if (!segs.length) { goTo('about'); return; }
   if (node === undefined) {
-    // "cat hardware.txt" ohne echte Datei: wie früher zum Bereich springen
-    const m = segs.length === 1 && /^(.+)\.txt$/.exec(segs[0]);
+    // "cat hardware.txt" ohne echte Datei: wie früher zum Bereich springen (auch aus Unterordnern)
+    const m = segs.length >= 1 && /^(.+)\.txt$/.exec(segs[segs.length - 1]);
     if (m && sectionIds.includes(m[1])) { goTo(m[1]); return; }
     print(esc(t().fsNoFile(arg)), 'err');
     return;
@@ -119,6 +120,8 @@ function htop() {
   print(esc([t().fsHtopHead(up, '0.42 0.37 0.31'), ...rows].join('\n')), 'log-block');
 }
 
+const FS_COMPLETE = new Set(['cd', 'ls', 'cat', 'tree']);
+
 export function initFsCommands() {
   registerCommand('ls', ls);
   registerCommand('cd', cd);
@@ -129,7 +132,7 @@ export function initFsCommands() {
   registerCommand('htop', htop);
   setCompleter((input) => {
     const parts = input.split(/\s+/);
-    if (parts.length === 1) return defaultCompleter(input);
+    if (parts.length === 1 || !FS_COMPLETE.has(parts[0].toLowerCase())) return defaultCompleter(input);
     return complete(fullTree(), cwd, parts[parts.length - 1]);
   });
 }

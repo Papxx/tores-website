@@ -59,7 +59,7 @@ function barString(online, max) {
   return `<span class="filled">${'█'.repeat(filled)}</span>${'░'.repeat(width - filled)}`;
 }
 
-// "CPU 12 % · RAM 2.1 / 6.0 GB" — leere Teile weglassen
+// "CPU 12 % · RAM 2.1 / 6.0 GB · TPS 19.8" — leere Teile weglassen
 function statsLine(stats) {
   if (!stats) return '';
   const gb = (mb) => (mb / 1024).toFixed(1);
@@ -67,6 +67,7 @@ function statsLine(stats) {
   if (stats.cpu != null) parts.push(`CPU ${Math.round(stats.cpu)} %`);
   if (stats.ramMB != null && stats.ramMaxMB != null) parts.push(`RAM ${gb(stats.ramMB)} / ${gb(stats.ramMaxMB)} GB`);
   else if (stats.ramMB != null) parts.push(`RAM ${gb(stats.ramMB)} GB`);
+  if (stats.tps != null) parts.push(`TPS ${Math.min(20, stats.tps).toFixed(1)}`);
   return parts.join(' · ');
 }
 

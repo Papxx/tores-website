@@ -15,7 +15,7 @@ export function parseProxyResponse(json) {
       port: m ? Number(m[2]) : 25565,
       stats: {
         players: num(e.players), maxPlayers: num(e.maxPlayers),
-        cpu: num(e.cpu), ramMB: num(e.ramMB), ramMaxMB: num(e.ramMaxMB),
+        cpu: num(e.cpu), ramMB: num(e.ramMB), ramMaxMB: num(e.ramMaxMB), tps: num(e.tps),
       },
     });
   }

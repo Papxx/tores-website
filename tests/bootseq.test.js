@@ -1,12 +1,24 @@
 import { describe, it, expect } from 'vitest';
-import { bootMode, bootLines } from '../src/modules/bootseq.js';
+import { bootMode, bootLines, bootCounts } from '../src/modules/bootlogic.js';
 
 describe('bootMode', () => {
-  it('full on first visit', () => expect(bootMode({ seen: false, reduceMotion: false })).toBe('full'));
-  it('short when seen', () => expect(bootMode({ seen: true, reduceMotion: false })).toBe('short'));
+  const m = (o) => bootMode({ seen: false, sessionBooted: false, reduceMotion: false, ...o });
+  it('full on first visit', () => expect(m({})).toBe('full'));
+  it('short for a new session on a known device', () => expect(m({ seen: true })).toBe('short'));
+  it('none on reload in the same session', () => {
+    expect(m({ seen: true, sessionBooted: true })).toBe('none');
+    expect(m({ seen: false, sessionBooted: true })).toBe('none');
+  });
   it('none with reduced motion', () => {
-    expect(bootMode({ seen: false, reduceMotion: true })).toBe('none');
-    expect(bootMode({ seen: true, reduceMotion: true })).toBe('none');
+    expect(m({ reduceMotion: true })).toBe('none');
+    expect(m({ seen: true, reduceMotion: true })).toBe('none');
+  });
+});
+
+describe('bootCounts', () => {
+  it('counts OK lines and total', () => {
+    const lines = bootLines([{ name: 'A' }, { name: 'B' }], [{ status: 'online' }, { status: 'offline' }], [{ name: 'S' }], [{ status: 'online' }]);
+    expect(bootCounts(lines)).toEqual({ on: 2, all: 3 });
   });
 });
 

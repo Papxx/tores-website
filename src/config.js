@@ -119,6 +119,7 @@ const CONFIG = {
   },
 
   // Skills für den Skill-Befehl: level von 0 bis 100.
+  // TODO: Diese drei Einträge sind Platzhalter, durch deine echten Skills und Level ersetzen.
   skills: [
     { name: "linux",  level: 72 },
     { name: "docker", level: 60 },

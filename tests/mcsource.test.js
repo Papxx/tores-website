@@ -9,13 +9,17 @@ const FALLBACK_OUT = FALLBACK.map(s => ({ ...s, stats: null }));
 
 describe('parseProxyResponse', () => {
   it('parses a full entry', () => {
-    const r = parseProxyResponse({ servers: [{ name: 'SMP', address: 'smp.x:25566', running: true, players: 3, maxPlayers: 20, cpu: 12, ramMB: 2150, ramMaxMB: 6144 }] });
-    expect(r).toEqual([{ name: 'SMP', host: 'smp.x', port: 25566, stats: { players: 3, maxPlayers: 20, cpu: 12, ramMB: 2150, ramMaxMB: 6144 } }]);
+    const r = parseProxyResponse({ servers: [{ name: 'SMP', address: 'smp.x:25566', running: true, players: 3, maxPlayers: 20, cpu: 12, ramMB: 2150, ramMaxMB: 6144, tps: 19.8 }] });
+    expect(r).toEqual([{ name: 'SMP', host: 'smp.x', port: 25566, stats: { players: 3, maxPlayers: 20, cpu: 12, ramMB: 2150, ramMaxMB: 6144, tps: 19.8 } }]);
   });
   it('defaults the port and keeps null stats', () => {
-    const r = parseProxyResponse({ servers: [{ name: 'S', address: 'h.x', players: null, maxPlayers: null, cpu: null, ramMB: null, ramMaxMB: null }] });
+    const r = parseProxyResponse({ servers: [{ name: 'S', address: 'h.x', players: null, maxPlayers: null, cpu: null, ramMB: null, ramMaxMB: null, tps: null }] });
     expect(r[0].port).toBe(25565);
-    expect(r[0].stats).toEqual({ players: null, maxPlayers: null, cpu: null, ramMB: null, ramMaxMB: null });
+    expect(r[0].stats).toEqual({ players: null, maxPlayers: null, cpu: null, ramMB: null, ramMaxMB: null, tps: null });
+  });
+  it('treats a missing or non-numeric tps as null', () => {
+    expect(parseProxyResponse({ servers: [{ name: 'S', address: 'h.x' }] })[0].stats.tps).toBeNull();
+    expect(parseProxyResponse({ servers: [{ name: 'S', address: 'h.x', tps: '20' }] })[0].stats.tps).toBeNull();
   });
   it('drops entries without name or address', () => {
     expect(parseProxyResponse({ servers: [{ address: 'a:1' }, { name: 'x' }, { name: 'ok', address: 'a:1' }] }).map(s => s.name)).toEqual(['ok']);

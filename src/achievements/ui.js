@@ -49,6 +49,9 @@ export function initAchievements() {
   for (const [ev, id] of Object.entries(map)) on(ev, () => ach.unlock(id));
 
   on('snake:score', (score) => { if (score >= 20) ach.unlock('snake20'); });
+  // Das beim Start aktive Theme zählt als ausprobiert (sonst bliebe Standard-Grün ewig offen)
+  const startTheme = store.get('theme');
+  addToList('themesTried', THEMES.includes(startTheme) ? startTheme : 'green');
   on('theme', (name) => {
     const tried = addToList('themesTried', name);
     if (THEMES.every((x) => tried.includes(x))) ach.unlock('allThemes');

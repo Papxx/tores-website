@@ -741,4 +741,8 @@
 .toast-title { font-weight: 600; }
 .toast-desc { color: var(--text-dim); }
 @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }
+/* Auf Handys oben statt unten, damit Toasts die Shell-Eingabe nicht verdecken */
+@media (max-width: 520px) {
+  #toasts { top: 14px; bottom: auto; }
+}
 @media (prefers-reduced-motion: reduce) { .toast { animation: none; } }

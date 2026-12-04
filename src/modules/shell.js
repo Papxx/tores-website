@@ -65,6 +65,7 @@ export const commands = {
     print(lines.join('\n'), 'log-block');
   },
   mc() {
+    if (!minecraftServers.length) { print(esc(t().mcNone)); return; }
     minecraftServers.forEach(s => {
       const addr = `${s.host}:${s.port}`;
       print(`${esc(s.name.padEnd(16))}<span class="k">${esc(addr)}</span><button class="copy-btn" type="button" data-copy="${esc(addr)}">${t().copy}</button>`);
