@@ -8,7 +8,12 @@ const CONFIG = {
   // Dein Minecraft-Skin: Spielername ODER UUID (mit oder ohne Bindestriche)
   skin: "MHF_Steve",
 
-  // Minecraft-Server: name = Anzeigename, host = Adresse, port = Port
+  // URL des AMP-Proxys: liefert die gerade laufenden Minecraft-Server samt CPU/RAM.
+  // Leerer String = aus. Ist der Proxy nicht erreichbar, gilt die Liste darunter (minecraftServers).
+  ampProxyUrl: "https://example.com/servers",
+
+  // Minecraft-Server (Fallback, wenn der AMP-Proxy nicht erreichbar ist):
+  // name = Anzeigename, host = Adresse, port = Port
   minecraftServers: [
     { name: "Survival", host: "mc.example.com", port: 25565 },
     { name: "Creative", host: "mc.example.org", port: 25565 },

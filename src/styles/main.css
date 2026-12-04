@@ -376,6 +376,8 @@
 
   .mc-motd { color: var(--text-faint); font-size: 12px; margin-top: 6px; white-space: pre-line; }
   .mc-motd:empty { display: none; }
+  .mc-stats { color: var(--text-faint); font-size: 12px; margin-bottom: 6px; }
+  .mc-stats:empty { display: none; }
 
   /* --- Socials --- */
   .socials-list { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; max-width: 460px; }

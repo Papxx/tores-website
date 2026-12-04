@@ -284,7 +284,8 @@ const HELP_INTENTS = [
           actions: [act(L('Zu Minecraft springen', 'Go to Minecraft'), 'scroll', 'minecraft')] };
       }
       const on = mcState.filter(x => x.status === 'online').length, n = minecraftServers.length;
-      const lead = on === n ? L(`Max hat ${n} Minecraft-Server, alle sind gerade online.`, `Max runs ${n} Minecraft servers, all of them online right now.`)
+      const lead = n === 0 ? L('Gerade läuft kein Minecraft-Server.', 'No Minecraft server is running right now.')
+        : on === n ? L(`Max hat ${n} Minecraft-Server, alle sind gerade online.`, `Max runs ${n} Minecraft servers, all of them online right now.`)
         : on === 0 ? L(`Max hat ${n} Minecraft-Server, gerade ist aber keiner online.`, `Max runs ${n} Minecraft servers, but none is online right now.`)
         : L(`Max hat ${n} Minecraft-Server, ${on} davon ist gerade online.`, `Max runs ${n} Minecraft servers, ${on} of them online right now.`);
       return { parts: [T(lead), H(serversCard(minecraftServers.map((_, i) => i))), A([act(L('Zu Minecraft springen', 'Go to Minecraft'), 'scroll', 'minecraft')])],

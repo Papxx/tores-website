@@ -2,17 +2,29 @@ import CONFIG from '../config.js';
 import { $, esc, timeStr } from '../util.js';
 import { t } from '../i18n.js';
 import { mcState, getMcCheckedAt, setMcCheckedAt } from '../state.js';
+import { loadServerList } from './mcsource.js';
 
 // =================================================================
 // MINECRAFT SERVER
 // =================================================================
-export const minecraftServers = CONFIG.minecraftServers;
+// Wird an Ort und Stelle befüllt (splice), andere Module halten dieselbe Array-Referenz.
+// Startwert: die Config-Server (Fallback), bis die erste Aktualisierung durch ist.
+export const minecraftServers = CONFIG.minecraftServers.map(s => ({ name: s.name, host: s.host, port: s.port, stats: null }));
+// source: 'amp' | 'config' — bei 'amp' und leerer Liste zeigt die Seite "kein Server läuft".
+export const mcSource = { source: 'config' };
+const freshState = () => ({ status: 'checking', data: null });
+mcState.splice(0, mcState.length, ...minecraftServers.map(freshState));
 
 export const MC_REFRESH_MS = 120000;
 const MAX_HEADS = 8;
 
 export function renderMinecraft() {
   const tr = t();
+  if (mcSource.source === 'amp' && !minecraftServers.length) {
+    $('minecraft-list').innerHTML = `<p class="summary">${esc(tr.mcNone)}</p>`;
+    paintMinecraftSummary();
+    return;
+  }
   $('minecraft-list').innerHTML = minecraftServers.map((s, i) => `
     <article class="mc-card">
       <div class="mc-head">
@@ -31,6 +43,7 @@ export function renderMinecraft() {
         <span class="mc-bar" id="mc-bar-${i}"></span>
         <span class="mc-players" id="mc-players-${i}"></span>
       </div>
+      <div class="mc-stats" id="mc-stats-${i}"></div>
       <div class="mc-heads" id="mc-heads-${i}"></div>
       <div class="mc-motd" id="mc-motd-${i}"></div>
     </article>
@@ -46,11 +59,22 @@ function barString(online, max) {
   return `<span class="filled">${'█'.repeat(filled)}</span>${'░'.repeat(width - filled)}`;
 }
 
+// "CPU 12 % · RAM 2.1 / 6.0 GB" — leere Teile weglassen
+function statsLine(stats) {
+  if (!stats) return '';
+  const gb = (mb) => (mb / 1024).toFixed(1);
+  const parts = [];
+  if (stats.cpu != null) parts.push(`CPU ${Math.round(stats.cpu)} %`);
+  if (stats.ramMB != null && stats.ramMaxMB != null) parts.push(`RAM ${gb(stats.ramMB)} / ${gb(stats.ramMaxMB)} GB`);
+  else if (stats.ramMB != null) parts.push(`RAM ${gb(stats.ramMB)} GB`);
+  return parts.join(' · ');
+}
+
 function paintMinecraft(i) {
   const tr = t();
   const st = mcState[i];
   const dot = $(`mc-dot-${i}`);
-  if (!dot) return;
+  if (!dot || !st) return;
   dot.className = `status-dot ${st.status}`;
   $(`mc-label-${i}`).textContent = tr[st.status];
 
@@ -61,6 +85,8 @@ function paintMinecraft(i) {
   const playersEl = $(`mc-players-${i}`);
   const headsEl = $(`mc-heads-${i}`);
   const motdEl = $(`mc-motd-${i}`);
+  const statsEl = $(`mc-stats-${i}`);
+  statsEl.textContent = statsLine(minecraftServers[i]?.stats);
 
   if (st.status === 'online' && data) {
     const online = data.players?.online ?? 0;
@@ -100,16 +126,37 @@ function paintMinecraftSummary() {
 
 function checkMinecraft(i) {
   const s = minecraftServers[i];
+  const fromAmp = !!s.stats;
   return fetch(`https://api.mcsrvstat.us/3/${s.host}:${s.port}`)
     .then(res => res.json())
-    .then(data => { mcState[i] = data.online ? { status: 'online', data } : { status: 'offline', data: null }; })
-    .catch(() => { mcState[i] = { status: 'offline', data: null }; })
+    .catch(() => null)
+    .then(data => {
+      if (minecraftServers[i] !== s) return; // Liste wurde inzwischen ersetzt
+      const ok = !!(data && data.online);
+      if (!fromAmp) { mcState[i] = ok ? { status: 'online', data } : { status: 'offline', data: null }; return; }
+      // AMP-Server laufen per Definition; mcsrvstat liefert nur MOTD, Icon, Version, Köpfe
+      const base = ok ? data : {};
+      const st = s.stats;
+      const players = { ...(base.players || {}) };
+      if (st.players != null) players.online = st.players;
+      if (st.maxPlayers != null) players.max = st.maxPlayers;
+      mcState[i] = { status: 'online', data: { ...base, players } };
+    })
     .finally(() => paintMinecraft(i));
 }
 
-export function refreshMinecraft() {
-  return Promise.all(minecraftServers.map((_, i) => checkMinecraft(i))).then(() => {
-    setMcCheckedAt(new Date());
-    paintMinecraftSummary();
-  });
+const sameList = (a, b) => a.length === b.length && a.every((s, i) => s.name === b[i].name && s.host === b[i].host && s.port === b[i].port);
+
+export async function refreshMinecraft() {
+  const { source, servers } = await loadServerList({ url: CONFIG.ampProxyUrl, fallback: CONFIG.minecraftServers });
+  const changed = !sameList(minecraftServers, servers) || source !== mcSource.source;
+  minecraftServers.splice(0, minecraftServers.length, ...servers);
+  mcSource.source = source;
+  if (changed) mcState.splice(0, mcState.length, ...servers.map(freshState));
+  else mcState.length = servers.length;
+  if (changed) renderMinecraft();
+  else servers.forEach((_, i) => paintMinecraft(i));
+  await Promise.all(minecraftServers.map((_, i) => checkMinecraft(i)));
+  setMcCheckedAt(new Date());
+  paintMinecraftSummary();
 }

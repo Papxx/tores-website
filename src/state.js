@@ -8,7 +8,8 @@ import CONFIG from './config.js';
 export const svcState = CONFIG.services.map(() => ({ status: 'checking', ms: null }));
 
 // Minecraft: pro Server { status: 'checking' | 'online' | 'offline', data }
-export const mcState = CONFIG.minecraftServers.map(() => ({ status: 'checking', data: null }));
+// Startet leer; minecraft.js passt Länge und Inhalt an die aktuelle Serverliste an.
+export const mcState = [];
 
 // GitHub: status 'loading' | 'ok' | 'error'
 export const ghState = { status: 'loading', repos: [], events: [] };
