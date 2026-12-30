@@ -1,0 +1,11 @@
+
+[32m  $ curl {{url}}[0m
+
+  [1m{{title}}[0m
+  {{description}}
+
+  +--------------------------------------------------------+
+  |  DE  Im Browser gibt es die ganze Seite, samt Shell.   |
+  |  EN  Open it in a browser for the full site and shell. |
+  +--------------------------------------------------------+
+

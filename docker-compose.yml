@@ -1,22 +1,36 @@
-# Vorlage fuer den Server. Nach /opt/website/ kopieren.
+# Vorlage für den Server. Daneben gehören .env (Vorlage: .env.example) und config.js (Vorlage: config.example.js).
 services:
   website:
-    image: ghcr.io/octocat/homelab-website:latest
+    image: "${WEBSITE_IMAGE:?WEBSITE_IMAGE fehlt, bitte .env anlegen (Vorlage .env.example)}"
     container_name: website
     restart: unless-stopped
+    environment:
+      SITE_TITLE: "${SITE_TITLE:-Homelab}"
+      SITE_DESCRIPTION: "${SITE_DESCRIPTION:-Homelab, selbstgehostete Services und Minecraft-Server.}"
+      SITE_URL: "${SITE_URL:-https://example.com/}"
+    volumes:
+      # Fehlt die config.js, bricht der Start ab, statt dass Docker einen leeren Ordner anlegt
+      - type: bind
+        source: ./config.js
+        target: /usr/share/nginx/html/config.js
+        read_only: true
+        bind:
+          create_host_path: false
+    security_opt:
+      - no-new-privileges:true
     labels:
       # Nur relevant, wenn Watchtower unten aktiviert ist
       - com.centurylinklabs.watchtower.enable=true
     networks:
       - npm
-    # Standardmaessig KEIN veroeffentlichter Port: Nginx Proxy Manager erreicht
-    # den Container im gemeinsamen Netzwerk ueber website:80.
+    # Kein veröffentlichter Port: Nginx Proxy Manager erreicht den Container
+    # im gemeinsamen Netzwerk über website:80.
     # Alternative ohne gemeinsames Netzwerk (nur lokal erreichbar):
     # ports:
     #   - "127.0.0.1:8080:80"
 
-  # Optional: automatische Updates. Aktualisiert nur Container mit dem Label
-  # com.centurylinklabs.watchtower.enable=true (also nur "website").
+  # Optional: automatische Updates, nur für Container mit dem Label von oben.
+  # Hinweis: Das Projekt containrrr/watchtower ist seit Dezember 2025 archiviert.
   # watchtower:
   #   image: containrrr/watchtower
   #   container_name: website-watchtower
@@ -32,10 +46,6 @@ services:
 
 networks:
   npm:
-    # Das bereits vorhandene Docker-Netzwerk von Nginx Proxy Manager.
-    # Namen herausfinden:
-    #   docker network ls
-    #   docker inspect <npm-container> --format '{{json .NetworkSettings.Networks}}'
-    # Oft heisst es "npm_default" -- hier ggf. anpassen.
-    name: npm_default
+    # Das vorhandene Netzwerk von Nginx Proxy Manager, Name kommt aus der .env
+    name: "${NPM_NETWORK:-npm_default}"
     external: true

@@ -1,3 +1,9 @@
+# Private Daten dürfen nie ins Image (Muster ohne Pfad gelten nur für den Hauptordner)
+config.local.js
+config.js
+.env*
+private-terms.txt
+
 node_modules
 dist
 .git

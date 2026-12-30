@@ -9,8 +9,8 @@ const FALLBACK_OUT = FALLBACK.map(s => ({ ...s, stats: null }));
 
 describe('parseProxyResponse', () => {
   it('parses a full entry', () => {
-    const r = parseProxyResponse({ servers: [{ name: 'SMP', address: 'smp.x:25566', running: true, players: 3, maxPlayers: 20, cpu: 12, ramMB: 2150, ramMaxMB: 6144, tps: 19.8 }] });
-    expect(r).toEqual([{ name: 'SMP', host: 'smp.x', port: 25566, stats: { players: 3, maxPlayers: 20, cpu: 12, ramMB: 2150, ramMaxMB: 6144, tps: 19.8 } }]);
+    const r = parseProxyResponse({ servers: [{ name: 'SMP', address: 'smp.x:25571', running: true, players: 3, maxPlayers: 20, cpu: 12, ramMB: 2150, ramMaxMB: 6144, tps: 19.8 }] });
+    expect(r).toEqual([{ name: 'SMP', host: 'smp.x', port: 25571, stats: { players: 3, maxPlayers: 20, cpu: 12, ramMB: 2150, ramMaxMB: 6144, tps: 19.8 } }]);
   });
   it('defaults the port and keeps null stats', () => {
     const r = parseProxyResponse({ servers: [{ name: 'S', address: 'h.x', players: null, maxPlayers: null, cpu: null, ramMB: null, ramMaxMB: null, tps: null }] });

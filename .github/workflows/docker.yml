@@ -7,6 +7,11 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# Ein neuer Lauf auf demselben Branch bricht den älteren ab
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
   packages: write
@@ -17,9 +22,30 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Ohne config.local.js laufen hier nur die allgemeinen Regeln (E-Mails, IPs, Tokens ...)
+      - name: Auf private Daten prüfen
+        run: npm run check:private
+
       - uses: docker/setup-buildx-action@v3
 
-      # Nur bei Push/manuell einloggen (Pull Requests bauen ohne Push)
+      # Baut samt Tests und lädt das Image nur in den lokalen Docker
+      - name: Image zum Testen bauen
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: website:smoke
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Container testen
+        run: bash docker/smoke-test.sh website:smoke
+
+      - name: Container-Logs bei Fehler
+        if: failure()
+        run: docker logs website-smoke || true
+
+      # Ab hier nur bei Push oder manuellem Start, Pull Requests bauen ohne Upload
       - name: Login bei ghcr.io
         if: github.event_name != 'pull_request'
         uses: docker/login-action@v3
@@ -41,12 +67,13 @@ jobs:
             type=raw,value=latest,enable={{is_default_branch}}
             type=sha,prefix=sha-,format=short
 
-      - name: Bauen und hochladen
+      # Nutzt den Cache aus dem Testbau
+      - name: Hochladen
+        if: github.event_name != 'pull_request'
         uses: docker/build-push-action@v6
         with:
           context: .
-          push: ${{ github.event_name != 'pull_request' }}
+          push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
-          cache-to: type=gha,mode=max

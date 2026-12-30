@@ -1,3 +1,11 @@
 node_modules/
 dist/
 .superpowers/
+
+# Private Daten: bleiben lokal, nie committen
+/config.local.js
+/config.js
+.env
+.env.*
+!.env.example
+private-terms.txt

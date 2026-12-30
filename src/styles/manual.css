@@ -1,0 +1,181 @@
+/* =================================================================
+   HANDBETRIEB, AUSKUNFT, ERFOLGE — Schublade mit Drucker und Lampenfeld, Hilfefenster, Leuchtmeldetafel
+   Farben, Schriften und Bauteile (.key, .selector, .lamp) stehen in base.css
+   ================================================================= */
+
+/* --- Schublade: fährt über dem Pult aus --- */
+.drawer {
+  position: fixed; inset: auto 0 var(--desk-h); z-index: 15; max-height: calc(100dvh - var(--desk-h) - 8px); overflow-y: auto; overscroll-behavior: contain;
+  background: var(--desk); border-top: 2px solid var(--ink); box-shadow: inset 0 3px 0 var(--desk-hi), 0 -8px 20px #14201d40;
+  transform: translateY(105%); visibility: hidden; transition: transform .28s ease-out, visibility 0s .28s;
+}
+.drawer.open { transform: none; visibility: visible; transition: transform .28s ease-out; }
+.drawer > .inner { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 28px; width: calc(var(--t) * var(--cols)); margin: auto; padding: 18px 0 20px; }
+
+/* Drucker mit Endlospapier, links der Lochrand */
+.printer {
+  --strip: 42px;
+  display: flex; flex-direction: column; height: min(56dvh, 352px); color: var(--paper-ink); font: 400 16px/1.4 var(--type);
+  background:
+    linear-gradient(90deg, transparent 26px, var(--paper-line) 26px 27px, transparent 27px) no-repeat,
+    radial-gradient(circle at 13px 14px, var(--desk2) 0 4px, transparent 4.5px) 0 0 / 27px 28px repeat-y,
+    var(--paper);
+  border: 1px solid var(--ink);
+}
+.shell-log { flex: 1; min-height: 0; padding: 12px 14px 8px var(--strip); overflow-y: auto; overscroll-behavior: contain; }
+.shell-log:focus-visible { outline-offset: -3px; }
+.log-line { padding: 1px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.log-block { margin-bottom: 8px; }
+.banner { margin-bottom: 8px; font-size: min(13px, 3.3vw); line-height: 1.15; white-space: pre; overflow: hidden; }
+.log-line .user, .shell-line .user { color: var(--ink2); }
+.log-line .k { font-weight: 700; color: color-mix(in srgb, var(--blue) 75%, var(--paper-ink)); }
+.log-line.err, .log-line .bt-failed, .dot.offline { color: color-mix(in srgb, var(--red) 70%, var(--paper-ink)); }
+.log-line .bt-ok, .dot.online { color: color-mix(in srgb, var(--green) 75%, var(--paper-ink)); }
+.log-line .bt-wait, .dot.checking { color: var(--ink2); }
+.log-line :is(.bt-ok, .bt-failed) { font-weight: 700; }
+.log-line a { text-underline-offset: 3px; }
+.log-line .copy-btn { min-height: 26px; margin-left: 10px; padding: 0 10px; font: 700 14px/1 var(--din); color: var(--ink); background: var(--sign); border: 1px solid var(--ink); border-radius: 3px; cursor: pointer; }
+.log-line .copy-btn:hover { background: var(--hi); }
+.log-line .copy-btn.is-copied { color: var(--on-light); background: var(--light); }
+.shell-line { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 14px 6px var(--strip); border-top: 1px solid var(--paper-line); }
+.shell-line input { flex: 1; min-width: 0; height: 32px; padding: 0; font: inherit; background: none; border: 0; }
+.shell-line input::placeholder { color: var(--ink2); opacity: .8; }
+.shell-line input:focus-visible { outline: none; box-shadow: none; }
+.shell-line:focus-within { box-shadow: inset 0 3px 0 var(--ink); }
+
+/* Lampenfeld. Das Gehäuse bleibt in jedem Theme dunkel, daher feste Farben für die Kacheln. */
+.cabinet { display: grid; align-content: start; gap: 10px; width: 408px; }
+.stage { display: grid; gap: 8px; }
+.stage-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; font-size: 15px; line-height: 1.3; }
+.stage-status { white-space: pre-wrap; }
+.stage-head .key { flex: none; min-height: 40px; }
+.stage-board {
+  display: block; width: 100%; height: auto; aspect-ratio: 24 / 14; overflow: hidden; color: var(--device-ink);
+  background: var(--device); border-radius: 2px; box-shadow: inset 0 0 0 2px #000, inset 0 3px 8px #000;
+}
+.stage-board[tabindex]:not(pre) { touch-action: none; } /* Wischen steuert das Spiel */
+pre.stage-board { align-content: center; padding: 10px 12px; font: 400 13px/1.3 var(--type); white-space: pre-wrap; overflow-wrap: anywhere; }
+pre.stage-board .h { color: var(--light); }
+.tiles { display: grid; grid-template: repeat(4, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr)); gap: 6px; padding: 8px; }
+.tile { display: grid; place-items: center; font: 700 26px/1 var(--eng); color: #14201d; background: #33413d; border-radius: 2px; }
+.tile[data-value] { background: #fff; box-shadow: 0 0 12px #ffe9a3; }
+.tile[data-value="2"] { background: #dfe3d6; box-shadow: none; }
+.tile[data-value="4"] { background: #fff6cf; box-shadow: none; }
+.tile[data-value="8"] { background: #ffe48f; box-shadow: none; }
+.tile[data-value="16"] { background: #ffcf3d; box-shadow: none; }
+.tile[data-value="32"] { background: #f29a2e; box-shadow: none; }
+.tile[data-value="64"] { color: #fff; background: #c4241a; box-shadow: none; }
+.tile[data-value="128"] { color: #fff; background: #8c2f7a; box-shadow: none; }
+.tile[data-value="256"] { color: #fff; background: #1a4c98; box-shadow: none; }
+.tile[data-value="512"] { background: #5ccfe6; }
+.tile[data-value="1024"] { background: #7ff29a; }
+.pad { display: none; grid-template-columns: repeat(3, 60px); justify-content: center; gap: 6px; }
+@media (pointer: coarse) { .pad { display: grid; } }
+.keys { display: flex; flex-wrap: wrap; gap: 8px; }
+.keys .close { display: none; }
+
+.narrow .drawer > .inner { grid-template-columns: minmax(0, 1fr); gap: 12px; width: auto; max-width: 720px; padding: 12px; }
+.narrow .printer { height: min(32dvh, 260px); }
+.narrow .cabinet { width: 100%; max-width: 480px; margin-inline: auto; }
+.narrow .keys .key { flex: 1 1 auto; }
+.narrow .keys .close { display: inline-flex; }
+@media (max-width: 559px) {
+  .printer { --strip: 34px; font-size: 14px; }
+  .shell-log { padding-right: 8px; }
+  .shell-line { padding-right: 8px; font-size: 16px; } /* unter 16 px zoomt iOS beim Antippen */
+  .shell-line .user { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+
+/* --- Vollbild: Kernel-Panic und Matrix --- */
+#panic { position: fixed; inset: 0; z-index: 60; padding: 24px; overflow: auto; font: 400 15px/1.45 var(--type); color: #e8e8e8; background: #000; cursor: pointer; }
+#panic pre { margin-bottom: 20px; font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+#matrix { position: fixed; inset: 0; z-index: 50; background: #000; cursor: pointer; }
+
+/* --- Röhrenmonitor (Shell: crt) --- */
+html.crt body::after {
+  content: ''; position: fixed; inset: 0; z-index: 40; pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 55%, #0008 100%), repeating-linear-gradient(#0003 0 1px, transparent 1px 3px);
+  animation: crt-flicker .12s steps(2) infinite;
+}
+@keyframes crt-flicker { 50% { opacity: .92; } }
+
+/* --- Auskunft --- */
+#help-panel, #help-teaser { --side: max(12px, calc((100vw - var(--t) * var(--cols)) / 2)); position: fixed; right: var(--side); bottom: calc(var(--desk-h) + 12px); background: var(--sign); border: 1px solid var(--ink); border-radius: 3px; box-shadow: 0 8px 24px #14201d50; }
+#help-panel { z-index: 30; display: flex; flex-direction: column; width: min(380px, calc(100vw - 24px)); height: min(72dvh, 560px); }
+.help-head { display: flex; align-items: center; padding: 4px 4px 4px 14px; color: var(--device-ink); background: var(--device); }
+.help-title { flex: 1; padding: 6px 0; line-height: 1.25; }
+.help-title strong { display: block; font: 700 21px/1.15 var(--eng); }
+.help-title span { font-size: 14px; opacity: .85; }
+.help-icon { width: 44px; height: 44px; padding: 0; font-size: 22px; line-height: 1; background: none; border: 0; border-radius: 3px; cursor: pointer; }
+.help-icon:hover { background: #ffffff24; }
+.help-icon:focus-visible { outline-color: var(--device-ink); outline-offset: -3px; box-shadow: none; }
+.help-msgs { flex: 1; display: flex; flex-direction: column; gap: 8px; min-height: 0; padding: 14px; overflow-y: auto; overscroll-behavior: contain; font-size: 16px; line-height: 1.4; }
+.msg { align-self: flex-start; max-width: 90%; padding: 8px 12px; white-space: pre-line; overflow-wrap: anywhere; color: var(--paper-ink); background: var(--paper); border-left: 4px solid var(--ink); }
+.msg.user { align-self: flex-end; color: #fff; background: var(--blue); border: 0; border-radius: 2px; }
+.msg code, .hc-addr code { font: 400 .95em var(--type); }
+.msg.msg-card { display: grid; gap: 8px; width: 100%; max-width: none; padding: 0; white-space: normal; background: none; border: 0; }
+.msg-time { margin-top: -4px; font-size: 13px; color: var(--ink2); }
+.msg-time.user { align-self: flex-end; }
+.msg-note { align-self: center; font-size: 14px; color: var(--ink2); }
+.typing { display: flex; gap: 6px; padding: 13px 14px; }
+.typing span { width: 10px; height: 10px; border: 1px solid var(--ink); border-radius: 50%; background: var(--glass); animation: wait .5s ease-in-out infinite alternate; }
+.typing span:nth-child(2) { animation-delay: .17s; }
+.typing span:nth-child(3) { animation-delay: .34s; }
+.help-acts, .help-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.help-act, .help-chip { min-height: 40px; padding: 4px 12px; font-size: 15px; }
+.help-chip { font-weight: 400; }
+
+.help-card { display: block; padding: 10px 12px; font-size: 15px; line-height: 1.35; text-decoration: none; color: var(--paper-ink); background: var(--paper); border: 1px solid var(--paper-line); border-radius: 2px; }
+a.help-card:hover { border-color: var(--ink); }
+.hc-row + .hc-row { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--paper-line); }
+.hc-top { display: flex; align-items: center; gap: 8px; }
+.hc-top strong { min-width: 0; overflow-wrap: anywhere; }
+.hc-line { padding: 4px 0; }
+.hc-meta { margin-left: auto; text-align: right; color: var(--ink2); }
+.hc-sub { color: var(--ink2); overflow-wrap: anywhere; }
+.hc-addr { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.hc-addr code { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.hc-title { margin-bottom: 6px; font: 700 15px/1.3 var(--type); }
+.hc-kv > div { display: grid; grid-template-columns: 5.5em minmax(0, 1fr); gap: 8px; padding: 2px 0; }
+.hc-kv dt { color: var(--ink2); }
+.hc-kv dd { overflow-wrap: anywhere; }
+.hc-foot { margin-top: 6px; }
+.help-card .proj-lang { display: inline-flex; align-items: center; gap: 6px; }
+.help-card .proj-lang i { width: 11px; height: 11px; border: 1px solid var(--ink); border-radius: 50%; }
+
+.help-form { display: flex; gap: 8px; padding: 10px 10px 6px; border-top: 1px solid var(--ink); }
+.help-form input { flex: 1; min-width: 0; min-height: 44px; padding: 0 10px; font-size: 16px; color: var(--paper-ink); background: var(--paper); border: 1px solid var(--ink); border-radius: 2px; }
+.help-form input::placeholder { color: var(--ink2); opacity: 1; }
+.help-foot { padding: 0 12px 8px; font-size: 13px; color: var(--ink2); }
+
+#help-teaser { z-index: 14; display: flex; align-items: center; max-width: min(320px, calc(100vw - 24px)); font-size: 16px; line-height: 1.35; animation: rise .25s ease-out; }
+#help-teaser button { min-height: 44px; background: none; border: 0; border-radius: 3px; cursor: pointer; }
+#help-teaser-open { padding: 10px 0 10px 14px; text-align: left; }
+#help-teaser-open:hover { text-decoration: underline; text-underline-offset: 3px; }
+#help-teaser-close { flex: none; width: 44px; padding: 0; font-size: 22px; }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+
+@media (max-width: 559px) {
+  #help-panel { right: 0; bottom: var(--desk-h); width: 100%; height: min(78dvh, calc(100dvh - var(--desk-h) - 24px)); border-width: 1px 0 0; border-radius: 0; }
+}
+
+/* --- Erfolge: Leuchtmeldetafel, dazu der Schalter für den Handbetrieb ---
+   Drei Reihen, zwei Fugen und der Rand ergeben zusammen genau zehn Steine. */
+ul.board { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: calc((var(--t) * 10 - 20px) / 3); gap: 4px; width: calc(var(--t) * 35); margin-top: var(--t); padding: 6px; background: var(--device); border-radius: 2px; }
+.window { padding: 8px 11px; overflow-wrap: break-word; font-size: 14.5px; line-height: 1.25; color: #d5ddd7; background: #33413d; transition: background-color .1s; }
+.window b { display: block; font: 700 17px/1.2 var(--eng); }
+.window.on, .toast { color: var(--on-light); background: #ffe99f linear-gradient(#fff6cf, #ffe48f); box-shadow: inset 0 0 0 1px #fff; }
+.board .test { display: grid; }
+.manual { display: flex; align-items: center; gap: var(--t); max-width: calc(var(--t) * 30); margin-top: var(--t); }
+.manual .selector { flex: none; }
+.narrow ul.board { grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); grid-auto-rows: minmax(96px, auto); width: auto; margin-top: calc(var(--t) * .5); }
+.narrow .manual { flex-wrap: wrap; gap: 14px; }
+
+/* Ein neuer Erfolg leuchtet kurz links unten auf, auf dem Handy oben */
+#toasts { position: fixed; left: max(12px, calc((100vw - var(--t) * var(--cols)) / 2)); bottom: calc(var(--desk-h) + 12px); z-index: 45; display: grid; gap: 8px; width: min(300px, calc(100vw - 24px)); pointer-events: none; }
+.toast { padding: 10px 14px; font-size: 15px; line-height: 1.3; outline: 4px solid var(--device); animation: light-up .5s steps(1); }
+.toast > * { display: block; }
+.toast-head { font-size: 13.5px; }
+.toast-title { font: 700 20px/1.2 var(--eng); }
+@keyframes light-up { 0%, 40% { color: #d5ddd7; background: #33413d; } 20%, 60% { color: var(--on-light); background: #ffe48f; } }
+@media (max-width: 559px) { #toasts { inset: 12px 12px auto; width: auto; } }

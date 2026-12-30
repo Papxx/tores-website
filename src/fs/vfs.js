@@ -9,9 +9,10 @@ function isDir(node) {
   return !!node && typeof node === 'object' && !isFile(node);
 }
 
+// Passender Eintrag im Ordner, Groß- und Kleinschreibung ist egal
 function findKey(dir, seg) {
   if (!isDir(dir)) return undefined;
-  if (Object.prototype.hasOwnProperty.call(dir, seg)) return seg;
+  if (Object.hasOwn(dir, seg)) return seg;
   const low = seg.toLowerCase();
   return Object.keys(dir).find((k) => k.toLowerCase() === low);
 }
@@ -28,26 +29,24 @@ export function getNode(tree, segs) {
 
 export function resolve(tree, cwd, input) {
   let s = String(input ?? '').trim();
-  let out;
+  let out = [...cwd];
   if (s === '~' || s.startsWith('~/')) { out = []; s = s.slice(1); }
   else if (s.startsWith('/')) out = [];
-  else out = [...cwd];
   for (const part of s.split('/')) {
     if (part === '' || part === '.') continue;
-    if (part === '..') { out.pop(); continue; }
-    const parent = getNode(tree, out);
-    const key = findKey(parent, part);
-    out.push(key !== undefined ? key : part.toLowerCase());
+    if (part === '..') out.pop();
+    else out.push(findKey(getNode(tree, out), part) ?? part.toLowerCase());
   }
   return out;
 }
 
+// Ordner zuerst, danach alphabetisch
 export function listDir(tree, segs) {
   const node = getNode(tree, segs);
   if (!isDir(node)) return [];
-  const items = Object.keys(node).map((name) => ({ name, dir: !isFile(node[name]) }));
-  items.sort((a, b) => (a.dir === b.dir ? a.name.localeCompare(b.name) : a.dir ? -1 : 1));
-  return items;
+  return Object.keys(node)
+    .map((name) => ({ name, dir: !isFile(node[name]) }))
+    .sort((a, b) => b.dir - a.dir || a.name.localeCompare(b.name));
 }
 
 export function readFile(tree, segs, lang) {
@@ -56,28 +55,25 @@ export function readFile(tree, segs, lang) {
 }
 
 export function formatPath(segs) {
-  return segs.length ? '~/' + segs.join('/') : '~';
+  return ['~', ...segs].join('/');
 }
 
 export function complete(tree, cwd, partial) {
   const idx = partial.lastIndexOf('/');
-  const prefix = partial.slice(0, idx + 1); // typed directory part, kept verbatim
+  const prefix = partial.slice(0, idx + 1); // getippter Ordner-Teil, bleibt wie eingegeben
   const last = partial.slice(idx + 1).toLowerCase();
-  const dirSegs = resolve(tree, cwd, prefix === '' ? '.' : prefix);
-  return listDir(tree, dirSegs)
+  return listDir(tree, resolve(tree, cwd, prefix))
     .filter((e) => e.name.toLowerCase().startsWith(last))
     .map((e) => prefix + e.name + (e.dir ? '/' : ''));
 }
 
-export function staticFilePaths(tree) {
-  const out = [];
-  const walk = (node, segs) => {
-    for (const name of Object.keys(node)) {
-      const child = node[name];
-      if (isFile(child)) out.push(formatPath([...segs, name]));
-      else if (isDir(child)) walk(child, [...segs, name]);
-    }
-  };
-  walk(tree, []);
-  return out;
+// Alle Dateien des Baums als { name, path, node }
+export function listFiles(tree, segs = []) {
+  return Object.entries(tree).flatMap(([name, node]) => {
+    const path = [...segs, name];
+    if (isFile(node)) return [{ name, path: formatPath(path), node }];
+    return isDir(node) ? listFiles(node, path) : [];
+  });
 }
+
+export const staticFilePaths = (tree) => listFiles(tree).map((f) => f.path);

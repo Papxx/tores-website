@@ -1,0 +1,75 @@
+# Vorlage: Das nginx-Image setzt beim Start nur die SITE_*-Variablen ein (siehe Dockerfile),
+# alle anderen Dollar-Variablen gehören nginx selbst.
+# Wer die Seite mit curl aufruft, bekommt eine Text-Version fürs Terminal
+map $http_user_agent $home_page {
+    default             /index.html;
+    "~*^(curl|httpie)/" /curl.txt;
+}
+
+server {
+    listen 80;
+    server_name _;
+    root /usr/share/nginx/html;
+    index index.html;
+    server_tokens off;
+
+    charset utf-8;
+    charset_types text/css text/plain text/javascript application/javascript application/json;
+
+    gzip on;
+    gzip_vary on;
+    gzip_min_length 256;
+    gzip_types text/plain text/css text/javascript application/javascript application/json image/svg+xml;
+
+    # Gilt nur für locations ohne eigenes add_header, die anderen binden die Datei selbst ein
+    include /etc/nginx/snippets/security-headers.conf;
+
+    # Link-Vorschau: neutrale Texte aus index.html durch die Werte aus der .env ersetzen.
+    # Die Suchtexte müssen genau so in index.html stehen.
+    sub_filter_once off;
+    sub_filter_types text/plain;
+    sub_filter '<title>Homelab</title>' "<title>${SITE_TITLE}</title>";
+    sub_filter 'property="og:title" content="Homelab"' "property=\"og:title\" content=\"${SITE_TITLE}\"";
+    sub_filter 'name="description" content="Homelab, selbstgehostete Services und Minecraft-Server."' "name=\"description\" content=\"${SITE_DESCRIPTION}\"";
+    sub_filter 'property="og:description" content="Homelab, selbstgehostete Services und Minecraft-Server."' "property=\"og:description\" content=\"${SITE_DESCRIPTION}\"";
+    sub_filter 'property="og:url" content="https://example.com/"' "property=\"og:url\" content=\"${SITE_URL}\"";
+    sub_filter '{{title}}' "${SITE_TITLE}";
+    sub_filter '{{description}}' "${SITE_DESCRIPTION}";
+    sub_filter '{{url}}' "${SITE_URL}";
+
+    # Für den HEALTHCHECK
+    location = /healthz {
+        access_log off;
+        default_type text/plain;
+        return 200 "ok\n";
+    }
+
+    # Startseite: HTML für Browser, Text für curl
+    location = / {
+        add_header Cache-Control "no-cache";
+        add_header Vary "User-Agent";
+        include /etc/nginx/snippets/security-headers.conf;
+        try_files $home_page =404;
+    }
+
+    # Dateinamen enthalten einen Hash: 1 Jahr cachen
+    location /assets/ {
+        add_header Cache-Control "public, max-age=31536000, immutable";
+        include /etc/nginx/snippets/security-headers.conf;
+        try_files $uri =404;
+    }
+
+    # Auf dem Server gemountet, MIME-Typ daher ausdrücklich festlegen
+    location = /config.js {
+        types { text/javascript js; }
+        add_header Cache-Control "no-cache";
+        include /etc/nginx/snippets/security-headers.conf;
+    }
+
+    # Alles andere immer neu validieren
+    location / {
+        add_header Cache-Control "no-cache";
+        include /etc/nginx/snippets/security-headers.conf;
+        try_files $uri $uri/ =404;
+    }
+}

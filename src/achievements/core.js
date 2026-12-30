@@ -5,26 +5,28 @@ const KEY = 'achievements';
 const IDS = ACHIEVEMENTS.map((a) => a.id);
 const NON_META = IDS.filter((id) => id !== 'completionist');
 
+// Der Handbuch-Erfolg hieß früher "man" plus Name, alte Spielstände zählen weiter
+const migrate = (id) => (/^man[A-Z]/.test(id) ? 'manual' : id);
+
 export function createAchievements(storage, onUnlock) {
   const load = () => {
     try {
-      const arr = JSON.parse(storage.get(KEY));
-      return Array.isArray(arr) ? arr.filter((id) => IDS.includes(id)) : [];
+      const saved = JSON.parse(storage.get(KEY));
+      return Array.isArray(saved) ? [...new Set(saved.map(migrate))].filter((id) => IDS.includes(id)) : [];
     } catch { return []; }
   };
-  const save = (arr) => { try { storage.set(KEY, JSON.stringify(arr)); } catch {} };
+  const save = (ids) => { try { storage.set(KEY, JSON.stringify(ids)); } catch {} };
 
   // Falls der Speicher kaputt ist, merken wir uns den Stand im RAM
   let mem = load();
   const state = () => {
-    const fromStore = load();
-    return fromStore.length >= mem.length ? (mem = fromStore) : mem;
+    const stored = load();
+    return stored.length >= mem.length ? (mem = stored) : mem;
   };
 
   function unlock(id) {
-    if (!IDS.includes(id)) return false;
     const cur = state();
-    if (cur.includes(id)) return false;
+    if (!IDS.includes(id) || cur.includes(id)) return false;
     mem = [...cur, id];
     save(mem);
     onUnlock(ACHIEVEMENTS.find((a) => a.id === id));

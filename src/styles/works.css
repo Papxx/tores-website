@@ -1,0 +1,102 @@
+/* =================================================================
+   TECHNIK, PROJEKTE, KONTAKT
+   ================================================================= */
+
+/* --- Technik: Schnittzeichnungen auf einer gemeinsamen Bodenlinie, darunter die Teilelisten --- */
+.machines {
+  --metal: color-mix(in srgb, var(--sign2) 82%, var(--glass));
+  --board: color-mix(in srgb, var(--wall) 78%, var(--glass));
+  display: grid; grid-template-columns: repeat(3, calc(var(--t) * 11)); gap: calc(var(--t) * 2) var(--t);
+  margin-top: var(--t);
+}
+.machine { display: grid; grid-template-rows: var(--t) calc(var(--t) * 10) auto; min-width: 0; }
+.drawing {
+  align-self: end; margin-right: calc(var(--t) * -1);
+  border-bottom: 5px solid var(--ink); line-height: 0;
+}
+.machine:nth-child(3n) .drawing, .machine:last-child .drawing { margin-right: 0; }
+.drawing svg { max-width: 100%; height: auto; }
+
+.drawing path, .drawing circle { fill: var(--sign); stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.drawing .soft { fill: var(--sign2); }
+.drawing .metal { fill: var(--metal); }
+.drawing .board { fill: var(--board); }
+.drawing .dark { fill: var(--device); }
+.drawing .solid { fill: var(--ink); }
+.drawing .line { fill: none; }
+.drawing .cable { stroke-width: 4; }
+.drawing .callout path { stroke-width: 1.5; }
+.drawing .callout circle { fill: var(--ink); stroke: none; }
+.drawing .callout text { fill: var(--sign); font: 700 14px/1 var(--din); text-anchor: middle; }
+
+.machine-text h3 { padding-top: 14px; font: 700 26px/1.1 var(--eng); overflow-wrap: anywhere; }
+.parts { width: 100%; margin-top: 8px; border-collapse: collapse; font-size: 16px; line-height: 1.35; }
+.parts td, .parts th { padding: 5px 8px 5px 0; border-top: 1px solid color-mix(in srgb, var(--ink) 50%, transparent); font-weight: 400; text-align: left; vertical-align: top; }
+.parts th { width: 86px; color: var(--ink2); white-space: nowrap; }
+.parts .pos { width: 30px; }
+.parts .pos b { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; color: var(--sign); background: var(--ink); font: 700 13px/1 var(--din); }
+.parts .disk { display: block; }
+.guest { display: inline-block; margin: 0 4px 4px 0; padding-right: 7px; border: 1px solid var(--ink); border-radius: 2px; background: var(--sign); font-size: 15px; white-space: nowrap; }
+.guest i { display: inline-block; margin-right: 3px; padding: 0 6px; color: var(--sign); background: var(--ink); font-style: normal; font-size: 13px; }
+.guest:not(:has(i)) { padding-left: 7px; }
+
+/* --- Projekte: links die Zeitlinien, rechts das Buch --- */
+html:not(.narrow) #projects-summary { line-height: var(--t); } /* auch zwei Zeilen bleiben auf dem Raster */
+.works { display: grid; grid-template-columns: calc(var(--t) * 21) calc(var(--t) * 13); column-gap: var(--t); margin-top: var(--t); }
+
+.channel { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 1fr var(--t); gap: 0 16px; min-height: calc(var(--t) * 4); padding-bottom: var(--t); }
+.channel h3 { display: inline; font: 700 24px/1.2 var(--eng); overflow-wrap: anywhere; }
+.channel h3 a { text-decoration: none; }
+.channel h3 a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.channel-meta { display: inline-flex; flex-wrap: wrap; gap: 0 12px; margin-left: 12px; font-size: 15px; color: var(--ink2); }
+.channel-desc { font-size: 16px; line-height: 1.35; }
+.channel .topics { color: var(--ink2); font-size: 15px; }
+.channel .key { align-self: start; font-size: 15px; }
+/* Der Rand hält auch dunkle Sprachfarben auf dunkler Wand sichtbar */
+.lang { white-space: nowrap; }
+.lang i { display: inline-block; width: 11px; height: 11px; margin-right: 6px; border: 1px solid var(--ink); }
+
+/* Die Linie selbst zeichnet wires.js, hier sitzen nur die Marken */
+.track { grid-column: 1 / -1; position: relative; height: var(--t); margin-right: 13px; }
+.mark { display: grid; place-items: center; width: 15px; height: 15px; border: 2px solid var(--ink); border-radius: 50%; background: var(--sign); font-style: normal; }
+.mark.nr { width: 26px; height: 26px; color: var(--on-light); background: var(--light); font: 700 15px/1 var(--din); }
+.track .mark { position: absolute; top: 50%; left: 100%; translate: -50% -50%; }
+.track .nr { z-index: 1; }
+.time-axis { display: flex; justify-content: space-between; align-items: center; height: var(--t); margin-top: calc(var(--t) * -1); color: var(--ink2); font-size: 14px; }
+
+.works-side { display: grid; align-content: start; gap: var(--t); min-width: 0; }
+.book { padding: 14px 18px 8px; color: var(--paper-ink); background: var(--paper); border: 1px solid var(--ink); box-shadow: 4px 4px 0 color-mix(in srgb, var(--ink) 14%, transparent); }
+.book h3, .langs h3 { margin-bottom: 6px; font: 700 20px/1.2 var(--din); }
+.book li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 0 8px; padding: 8px 0; border-top: 1px solid var(--paper-line); font-size: 16px; line-height: 1.35; }
+.book li a { overflow-wrap: anywhere; text-decoration: none; }
+.book li a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.book small { display: block; font-size: 14px; opacity: 0.78; overflow-wrap: anywhere; }
+.book .mark { border-color: var(--paper-ink); }
+
+.lang-bar { display: flex; height: 14px; border: 1px solid var(--ink); background: var(--glass); }
+.lang-bar span + span { border-left: 1px solid var(--ink); }
+.langs ul { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font-size: 15px; }
+.proj-all { justify-self: start; }
+.proj-note { max-width: 60ch; margin: var(--t) 0; }
+.book .proj-note { margin: 8px 0; }
+
+/* --- Kontakt --- */
+.socials { display: grid; grid-template-columns: repeat(2, calc(var(--t) * 17)); gap: var(--t); margin-top: var(--t); }
+.social { display: flex; align-items: center; gap: 10px; min-height: calc(var(--t) * 3); padding: 0 14px 0 18px; border-width: 0 0 0 8px; border-color: var(--ink); }
+.social p { flex: 1; min-width: 0; }
+.social b { display: block; font: 700 24px/1.1 var(--eng); }
+.social span { overflow-wrap: anywhere; }
+
+/* --- Schmale Fenster --- */
+.narrow .machines { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 36px 28px; }
+.narrow .machine { grid-template-rows: auto auto; }
+.narrow .machine .place { display: none; }
+.narrow .drawing { margin-right: 0; }
+.narrow .works { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+.narrow .channel { min-height: 0; margin-bottom: 26px; padding-bottom: 0; row-gap: 6px; }
+.narrow .channel h3 { display: block; }
+.narrow .channel-meta { margin: 2px 0 4px; }
+.narrow .time-axis { margin-top: -26px; }
+.narrow .socials { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.narrow .social { min-height: 0; padding: 12px; }
+@media (max-width: 420px) { .narrow .social { flex-wrap: wrap; } .narrow .social p { flex-basis: 100%; } }

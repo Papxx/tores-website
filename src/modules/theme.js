@@ -2,17 +2,23 @@ import { store } from '../util.js';
 import { emit } from '../events.js';
 
 // =================================================================
-// THEME — green (Standard) oder amber, wird gespeichert
+// THEME — die Farbe der Wand: green (Reseda) ist der Standard, amber = Sand, ice = Eisblau, mono = Nachtschicht.
+// Die Wahl wird gespeichert, die Farben stehen in styles/base.css.
 // =================================================================
-export const THEMES = ['green', 'amber', 'ice', 'mono'];
-const THEME_BG = { green: '#090c0a', amber: '#0c0a07', ice: '#070a0d', mono: '#0a0a0a' };
+const THEME_BG = { green: '#c5d3ca', amber: '#dccfb4', ice: '#c1ced8', mono: '#1f2624' };
+export const THEMES = Object.keys(THEME_BG);
 
 export function setTheme(name) {
   if (!THEMES.includes(name)) name = 'green';
-  if (name === 'green') delete document.documentElement.dataset.theme;
-  else document.documentElement.dataset.theme = name;
+  document.documentElement.dataset.theme = name;
+  document.querySelector('meta[name="theme-color"]').content = THEME_BG[name];
   store.set('theme', name);
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = THEME_BG[name];
   emit('theme', name);
+}
+
+export const isCrt = () => document.documentElement.classList.contains('crt');
+export function setCrt(on) {
+  document.documentElement.classList.toggle('crt', on);
+  store.set('crt', on ? '1' : '0');
+  if (on) emit('crt:on');
 }

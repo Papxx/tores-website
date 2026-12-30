@@ -1,44 +1,36 @@
 // =================================================================
 // MC-QUELLE — Serverliste vom AMP-Proxy, mit Config als Fallback
 // =================================================================
-const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+const STATS = ['players', 'maxPlayers', 'cpu', 'ramMB', 'ramMaxMB', 'tps'];
+const DEFAULT_PORT = 25565;
 
+const isText = (v) => typeof v === 'string' && v !== '';
+
+// Antwort des Proxys in { name, host, port, stats } umwandeln, null = unbrauchbare Antwort
 export function parseProxyResponse(json) {
-  if (!json || typeof json !== 'object' || !Array.isArray(json.servers)) return null;
-  const out = [];
-  for (const e of json.servers) {
-    if (!e || typeof e.name !== 'string' || typeof e.address !== 'string' || !e.name || !e.address) continue;
-    const m = e.address.match(/^(.*):(\d+)$/);
-    out.push({
-      name: e.name,
-      host: m ? m[1] : e.address,
-      port: m ? Number(m[2]) : 25565,
-      stats: {
-        players: num(e.players), maxPlayers: num(e.maxPlayers),
-        cpu: num(e.cpu), ramMB: num(e.ramMB), ramMaxMB: num(e.ramMaxMB), tps: num(e.tps),
-      },
-    });
-  }
-  return out;
+  if (!Array.isArray(json?.servers)) return null;
+  return json.servers.filter((e) => isText(e?.name) && isText(e.address)).map((e) => {
+    const [, host = e.address, port = DEFAULT_PORT] = e.address.match(/^(.*):(\d+)$/) ?? [];
+    const stats = Object.fromEntries(STATS.map((key) => [key, Number.isFinite(e[key]) ? e[key] : null]));
+    return { name: e.name, host, port: Number(port), stats };
+  });
 }
 
+// source: 'amp' | 'config'. Eine leere Liste vom Proxy ist gültig: gerade läuft kein Server.
 export async function loadServerList({ url, fallback, fetchImpl = fetch, timeoutMs = 4000 }) {
-  const config = () => ({ source: 'config', servers: fallback.map(s => ({ name: s.name, host: s.host, port: s.port, stats: null })) });
-  if (!url) return config();
-  let timer;
+  const config = { source: 'config', servers: fallback.map((s) => ({ ...s, stats: null })) };
+  if (!url) return config;
+
+  const signal = AbortSignal.timeout(timeoutMs);
+  const timeout = new Promise((_, reject) => { signal.onabort = () => reject(signal.reason); });
+  const load = async () => {
+    const res = await fetchImpl(url, { signal });
+    return res.ok ? parseProxyResponse(await res.json()) : null;
+  };
   try {
-    const timeout = new Promise((_, rej) => { timer = setTimeout(() => rej(new Error('timeout')), timeoutMs); });
-    const work = (async () => {
-      const res = await fetchImpl(url);
-      if (!res || !res.ok) return null;
-      return parseProxyResponse(await res.json());
-    })();
-    work.catch(() => {});
-    const servers = await Promise.race([work, timeout]);
-    return servers ? { source: 'amp', servers } : config();
+    const servers = await Promise.race([load(), timeout]);
+    return servers ? { source: 'amp', servers } : config;
   } catch {
-    return config();
-  } finally {
-    clearTimeout(timer);
+    return config;
   }
 }

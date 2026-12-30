@@ -1,0 +1,146 @@
+/* =================================================================
+   ANLAGE: Minecraft-Server und Dienste. Grundlagen und Farben stehen in base.css.
+   Die Leitungen links und über den Instrumenten zeichnet modules/wires.js, der Platz dafür muss frei bleiben.
+   ================================================================= */
+
+/* --- Minecraft: jeder Server ist ein Abgang --- */
+.field > .mc-list { display: grid; row-gap: var(--t); margin: var(--t) 0 0 calc(var(--t) * 7); }
+.mc-server > :empty { display: none; }
+.mc-name { --h: 1; min-width: 0; }
+
+.mc-server.online {
+  display: grid; align-content: start; column-gap: var(--t);
+  grid-template-columns: calc(var(--t) * 10) calc(var(--t) * 8) calc(var(--t) * 5) calc(var(--t) * 5);
+  padding-bottom: var(--t);
+}
+.mc-server.online .mc-name { grid-column: 1 / -1; margin-bottom: var(--t); }
+
+.mc-face { grid-column: 1; display: grid; grid-template-columns: calc(var(--t) * 2) minmax(0, 1fr); gap: 0 12px; align-content: start; }
+.mc-icon {
+  width: calc(var(--t) * 2); height: calc(var(--t) * 2); border: 2px solid var(--ink); image-rendering: pixelated;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath fill='%237a5536' d='M0 0h8v8H0z'/%3E%3Cpath fill='%235fa038' d='M0 0h8v2H7v1H6V2H4v2H3V2H2v1H0z'/%3E%3Cpath fill='%236fb843' d='M1 0h1v1H1zM5 1h1v1H5zM3 0h1v1H3z'/%3E%3Cpath fill='%235e4028' d='M1 5h1v1H1zM4 6h1v1H4zM6 4h1v1H6z'/%3E%3Cpath fill='%23936a45' d='M3 5h1v1H3zM6 6h1v1H6zM0 7h1v1H0z'/%3E%3C/svg%3E") center / cover no-repeat;
+}
+.mc-motd { display: grid; align-content: center; min-height: calc(var(--t) * 2); padding: 4px 12px; font-size: 15.5px; line-height: 1.4; white-space: pre-line; overflow-wrap: anywhere; overflow: hidden; }
+.mc-version { grid-column: 1 / -1; padding-top: 8px; }
+.mc-version:empty { display: none; }
+
+.mc-crowd { grid-column: 2; }
+.mc-crowd p { display: flex; align-items: center; gap: 8px; height: var(--t); }
+.mc-crowd p b { font: 700 32px/1 var(--eng); }
+.mc-lamps { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px 0; margin: 4px 0 10px; }
+.mc-lamps i { width: 14px; height: 14px; border: 2px solid var(--ink); border-radius: 50%; background: var(--glass); }
+.mc-lamps .on { background: radial-gradient(circle at 40% 35%, #fffbe8 0 20%, var(--light) 60%); }
+.mc-bar { height: 14px; margin: 8px 0 14px; border: 2px solid var(--ink); background: var(--glass); }
+.mc-bar i { display: block; height: 100%; background: var(--light); }
+.mc-heads { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 0; padding: 0; list-style: none; }
+.mc-heads li { display: flex; align-items: center; gap: 7px; min-width: 0; font-size: 15px; overflow-wrap: anywhere; }
+.mc-heads img { flex: none; width: 24px; height: 24px; border: 1px solid var(--ink); image-rendering: pixelated; }
+
+/* Profilinstrumente: Säule von unten, roter Strich am Rand = da soll sie nicht hin */
+.mc-gauges { grid-column: 3; align-self: start; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(min-content, 1fr); gap: 8px; }
+.mc-gauge { font-size: 14px; line-height: 1.2; text-align: center; }
+.mc-gauge b { display: block; font: 700 17px/1.15 var(--eng); white-space: nowrap; }
+.mc-gauge .scale { position: relative; display: block; height: calc(var(--t) * 4); margin-bottom: 6px; border: 5px solid var(--device); border-radius: 2px; background: var(--sign); outline: 1px solid var(--ink); outline-offset: -1px; overflow: hidden; }
+.mc-gauge .scale::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(to top, var(--ink) 0 1px, transparent 1px 10%) right / 8px 100% no-repeat; }
+.mc-gauge .scale::after { content: ""; position: absolute; right: 0; top: 0; width: 4px; height: 10%; background: var(--red); }
+.mc-gauge.tps .scale::after { top: auto; bottom: 0; height: 75%; }
+.mc-gauge i { position: absolute; left: 5px; bottom: 0; width: 11px; height: calc(var(--v) * 1%); background: var(--blue); transition: height .9s cubic-bezier(.3, 1.3, .5, 1), background .3s; }
+.mc-gauge i::after { content: ""; position: absolute; left: -5px; right: -14px; top: -1px; height: 3px; background: var(--ink); }
+.mc-gauge.bad i { background: var(--red); }
+.mc-gauge.bad b { color: var(--red); }
+.mc-gauge.free i { display: none; }
+
+.mc-join { grid-column: 4; display: flex; flex-direction: column; gap: 8px; }
+.mc-gauges:empty + .mc-join { grid-column: 3; }
+.mc-join code { font: 400 17.5px/1.3 var(--eng); overflow-wrap: anywhere; user-select: all; }
+.online .mc-join code { display: flex; align-items: center; min-height: var(--t); }
+.online .mc-join .key { min-height: calc(var(--t) * 2); font-size: 18px; }
+.mc-join .label { font-size: 14px; line-height: 1.3; }
+
+/* Ausgeschaltet oder noch nicht geprüft: nur eine Zeile, ausgeschaltete stehen ganz unten */
+.mc-server.offline { order: 1; }
+.mc-server:not(.online) {
+  display: grid; align-items: start; column-gap: var(--t);
+  grid-template: "name state address copy" / calc(var(--t) * 14) calc(var(--t) * 4) calc(var(--t) * 7) max-content;
+}
+.mc-server:not(.online) .mc-name { grid-area: name; color: var(--ink2); }
+.mc-server:not(.online) .mc-state { grid-area: state; line-height: var(--t); }
+.mc-server:not(.online) .mc-join { display: contents; }
+.mc-server:not(.online) code { grid-area: address; color: var(--ink2); line-height: var(--t); }
+.mc-server:not(.online) .key { grid-area: copy; min-height: 40px; margin-block: calc((var(--t) - 40px) / 2); padding: 4px 12px; font-size: 15px; }
+
+.narrow .field > .mc-list { row-gap: calc(var(--t) * 1.5); margin: calc(var(--t) * .5) 6px 0 calc(var(--t) * 2.4); }
+.narrow .mc-name { --h: .8; margin-left: calc(var(--t) * 1.6); }
+.narrow .mc-server.online { display: flex; flex-wrap: wrap; gap: 16px 20px; padding-bottom: 0; }
+.narrow .mc-server.online .mc-name { flex: 1 0 calc(100% - var(--t) * 1.6); margin-bottom: 0; }
+.narrow .mc-face, .narrow .mc-join { width: min(100%, 360px); }
+.narrow .mc-join { order: 1; }
+.narrow .mc-crowd { order: 2; width: min(100%, 260px); }
+.narrow .mc-gauges { order: 3; width: min(100%, 220px); }
+.narrow .mc-gauge .scale { height: 96px; }
+
+.narrow .mc-server:not(.online) {
+  align-items: center; column-gap: 12px;
+  grid-template: "name copy" "state copy" "address copy" / minmax(0, 1fr) max-content;
+  padding-left: calc(var(--t) * 1.6);
+}
+.narrow .mc-server:not(.online) .mc-name { margin: 0 0 6px; }
+.narrow .mc-server:not(.online) :is(.mc-state, code) { font-size: 15px; line-height: 1.4; }
+.narrow .mc-server:not(.online) .key { min-height: 44px; margin-block: 0; }
+@media (min-width: 760px) {
+  .narrow .mc-server:not(.online) { grid-template: "name state address copy" / minmax(0, 1fr) max-content max-content max-content; column-gap: 20px; }
+  .narrow .mc-server:not(.online) .mc-name { margin-bottom: 0; }
+}
+
+/* --- Dienste: Zeigerinstrumente, daneben der Schreiber --- */
+/* Neben dem Schild läuft die Leitung zu den Instrumenten, deshalb steht der Text rechts, über dem Schreiber */
+#services .summary { margin-left: auto; }
+#services:has(.few) .summary { width: calc(var(--t) * 13); }
+.field > .meters { display: grid; grid-template-columns: repeat(3, calc(var(--t) * 7)); gap: calc(var(--t) * 2.5) calc(var(--t) * 2); margin: calc(var(--t) * 2) 0 0 calc(var(--t) * 7); }
+.meters.few { grid-template-columns: repeat(var(--n), calc(var(--t) * 7)) calc(var(--t) * 13); }
+.meter { min-width: 0; }
+.meter svg { display: block; width: 100%; height: auto; }
+.meter h3 { margin: 12px 0 0; font: 700 26px/1.1 var(--eng); overflow-wrap: anywhere; }
+.meter-state { display: flex; align-items: center; gap: 8px; margin: 2px 0 10px; }
+
+.meter .case { fill: var(--device); stroke: var(--ink); }
+.meter .plate { fill: var(--paper); }
+.meter .arc, .meter .tick, .meter .limit { fill: none; stroke: var(--paper-ink); stroke-width: 2; }
+.meter .tick { stroke-width: 1.2; }
+.meter .tick.main { stroke-width: 2.5; }
+.meter .limit { stroke: var(--red); stroke-width: 7; }
+.meter text { fill: var(--paper-ink); font: 700 16px var(--din); text-anchor: middle; }
+.meter .unit { font-size: 22px; }
+.meter .needle { fill: var(--paper-ink); transform-origin: 178px 178px; transition: transform 1s cubic-bezier(.3, 1.5, .5, 1); }
+.meter .cover { fill: var(--device); }
+.meter .hub { fill: var(--glass); }
+
+.recorder { grid-column: 1 / -1; min-width: 0; margin: 0; }
+.few .recorder { grid-column: auto; }
+.recorder .paper { height: calc(var(--t) * 8); overflow: hidden; border: 1px solid var(--ink); background: var(--paper); }
+.recorder svg { display: block; }
+.recorder figcaption { padding-top: 8px; line-height: 1.35; }
+.recorder text { font: 700 16px var(--eng); }
+.recorder .ms { fill: var(--paper-ink); font: 400 14px var(--din); text-anchor: end; }
+.recorder .rule { stroke: color-mix(in srgb, var(--red) 45%, var(--paper)); stroke-width: .6; }
+.recorder .rule.main { stroke-width: 1.3; }
+.recorder .hole { fill: var(--wall); stroke: var(--paper-line); stroke-width: .7; }
+.recorder .trace { fill: none; stroke: var(--pen); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+.recorder .gap { stroke: var(--red); stroke-width: 3; }
+.recorder [class^="pen"] :is(circle, text) { fill: var(--pen); }
+.pen0 { --pen: var(--blue); }
+.pen1 { --pen: var(--paper-ink); }
+.pen2 { --pen: var(--green); }
+.pen3 { --pen: var(--red); }
+
+.narrow .field > .meters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(var(--t) * 1.5) 14px; margin: var(--t) 6px 0 calc(var(--t) * 2.4); }
+.narrow #services .summary { width: auto; margin-left: 0; }
+.narrow .recorder { grid-column: 1 / -1; }
+.narrow .recorder .paper { height: 212px; }
+@media (min-width: 560px) {
+  .narrow .field > .meters { grid-template-columns: repeat(auto-fill, calc(var(--t) * 7)); column-gap: 28px; }
+}
+@media (min-width: 880px) {
+  .narrow .field > .meters.few { grid-template-columns: repeat(var(--n), calc(var(--t) * 7)) minmax(0, 1fr); }
+  .narrow .few .recorder { grid-column: auto; }
+}

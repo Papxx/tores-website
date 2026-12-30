@@ -8,7 +8,7 @@ const TXT = {
     noDesc: 'keine Beschreibung',
     online: 'online', offline: 'offline', checking: 'prüfe…',
     status: 'Status', players: 'Spieler', address: 'Adresse', desc: 'Beschreibung', lang: 'Sprache',
-    stars: 'Sterne', push: 'Letzter Push', url: 'URL', handle: 'Name', platform: 'Plattform',
+    stars: 'Sterne', push: 'Letzter Push', platform: 'Plattform',
   },
   en: {
     loading: 'Projects are still loading from GitHub. Check back in a moment.',
@@ -16,84 +16,75 @@ const TXT = {
     noDesc: 'no description',
     online: 'online', offline: 'offline', checking: 'checking…',
     status: 'Status', players: 'Players', address: 'Address', desc: 'Description', lang: 'Language',
-    stars: 'Stars', push: 'Last push', url: 'URL', handle: 'Name', platform: 'Platform',
+    stars: 'Stars', push: 'Last push', platform: 'Platform',
   },
 };
 
 // Dateinamen ohne Leerzeichen und Schrägstriche, damit sie sich in der Shell tippen lassen
-export const fileName = (name) => `${String(name).trim().replace(/[\s/]+/g, '-')}.txt`;
+const fileName = (name) => `${String(name).trim().replace(/[\s/]+/g, '-')}.txt`;
 
-const both = (fn) => ({ de: fn('de'), en: fn('en') });
-const kv = (rows) => {
+// Eine Datei: fn bekommt die Texte und das Kürzel der jeweiligen Sprache
+const file = (fn) => ({ de: fn(TXT.de, 'de'), en: fn(TXT.en, 'en') });
+
+// Ein Ordner: pro Eintrag eine Datei
+const dir = (items, nameOf, textOf) =>
+  Object.fromEntries(items.map((item, i) => [fileName(nameOf(item)), file((tx, lang) => textOf(item, tx, lang, i))]));
+
+// [Name, Wert]-Paare als ausgerichtete Zeilen, leere Werte fallen weg
+function table(rows) {
   const shown = rows.filter(([, v]) => v !== undefined && v !== null && v !== '');
   const w = Math.max(0, ...shown.map(([k]) => k.length)) + 2;
-  return shown.map(([k, v]) => `${(k + ':').padEnd(w)}${v}`).join('\n');
-};
-const day = (iso) => (iso ? String(iso).slice(0, 10) : '');
+  return shown.map(([k, v]) => `${`${k}:`.padEnd(w)}${v}`).join('\n');
+}
 
-// data: { ghState, shownRepos, svcState, services, minecraftServers, mcState, hardware, socials, tagline? }
-//   shownRepos = die gerade angezeigten Repos (Auswahl macht der Aufrufer), tagline = { de, en }
+const serviceText = (s, st, tx, lang) => table([
+  ['Name', s.name],
+  [tx.desc, lang === 'de' ? s.descDe : s.descEn],
+  [tx.status, st.ms != null ? `${tx[st.status]} (${st.ms} ms)` : tx[st.status]],
+  ['URL', s.url],
+]);
+
+function minecraftText(s, st, tx) {
+  const p = st.data?.players;
+  const { cpu, ramMB, ramMaxMB } = s.stats ?? {};
+  const ram = [ramMB, ramMaxMB].filter((mb) => mb != null).map(Math.round).join(' / ');
+  return table([
+    ['Name', s.name],
+    [tx.status, tx[st.status]],
+    [tx.players, st.status === 'online' ? `${p?.online ?? 0}/${p?.max ?? 0}` : ''],
+    [tx.address, `${s.host}:${s.port}`],
+    ['CPU', cpu != null ? `${Math.round(cpu)} %` : ''],
+    ['RAM', ramMB != null ? `${ram} MB` : ''],
+  ]);
+}
+
+// Datum in der Zeitzone des Besuchers, das schwedische Format ist JJJJ-MM-TT
+const localDay = (iso) => (iso ? new Date(iso).toLocaleDateString('sv-SE') : '');
+
+const repoText = (r, tx) => table([
+  ['Repo', r.name],
+  [tx.desc, r.description || tx.noDesc],
+  [tx.lang, r.language],
+  [tx.stars, r.stargazers_count],
+  [tx.push, localDay(r.pushed_at)],
+  ['URL', r.html_url],
+]);
+
+// shownRepos = die gerade angezeigten Repos (Auswahl macht der Aufrufer), tagline = { de, en }
 // Rückgabe: { about, projects, services, minecraft, hardware, socials } mit je { 'name.txt': { de, en } }
-export function buildLiveDirs(data) {
-  const { ghState, shownRepos = [], svcState = [], services = [], minecraftServers = [], mcState = [],
-    hardware = [], socials = [], tagline = {} } = data;
-
-  const about = { 'whoami.txt': both((l) => `max\n${tagline[l] || ''}`.trimEnd()) };
-
-  const projects = {};
-  if (ghState.status === 'loading') projects['README.txt'] = both((l) => TXT[l].loading);
-  else if (ghState.status === 'error') projects['README.txt'] = both((l) => TXT[l].error);
-  else {
-    for (const r of shownRepos) {
-      projects[fileName(r.name)] = both((l) => kv([
-        ['Repo', r.name],
-        [TXT[l].desc, r.description || TXT[l].noDesc],
-        [TXT[l].lang, r.language],
-        [TXT[l].stars, r.stargazers_count],
-        [TXT[l].push, day(r.pushed_at)],
-        [TXT[l].url, r.html_url],
-      ]));
-    }
-  }
-
-  const servicesDir = {};
-  services.forEach((s, i) => {
-    const st = svcState[i] || { status: 'checking', ms: null };
-    servicesDir[fileName(s.name)] = both((l) => kv([
-      ['Name', s.name],
-      [TXT[l].desc, l === 'de' ? s.descDe : s.descEn],
-      [TXT[l].status, st.ms != null ? `${TXT[l][st.status] || st.status} (${st.ms} ms)` : (TXT[l][st.status] || st.status)],
-      [TXT[l].url, s.url],
-    ]));
-  });
-
-  const minecraft = {};
-  minecraftServers.forEach((s, i) => {
-    const st = mcState[i] || { status: 'checking', data: null };
-    const p = st.data?.players;
-    minecraft[fileName(s.name)] = both((l) => kv([
-      ['Name', s.name],
-      [TXT[l].status, TXT[l][st.status] || st.status],
-      [TXT[l].players, st.status === 'online' ? `${p?.online ?? 0}/${p?.max ?? 0}` : ''],
-      [TXT[l].address, `${s.host}:${s.port}`],
-      ['CPU', s.stats?.cpu != null ? `${Math.round(s.stats.cpu)} %` : ''],
-      ['RAM', s.stats?.ramMB != null ? `${Math.round(s.stats.ramMB)}${s.stats.ramMaxMB != null ? ' / ' + Math.round(s.stats.ramMaxMB) : ''} MB` : ''],
-    ]));
-  });
-
-  const hw = {};
-  for (const h of hardware) {
-    hw[fileName(h.title)] = both(() => `max@${h.title}\n` + kv(h.specs.map((x) => [x.label, x.value])));
-  }
-
-  const soc = {};
-  for (const s of socials) {
-    soc[fileName(s.platform)] = both((l) => kv([
-      [TXT[l].platform, s.platform],
-      [TXT[l].handle, s.handle],
-      [TXT[l].url, s.url],
-    ]));
-  }
-
-  return { about, projects, services: servicesDir, minecraft, hardware: hw, socials: soc };
+export function buildLiveDirs({
+  user, tagline = {}, ghState, shownRepos = [], services = [], svcState = [],
+  minecraftServers = [], mcState = [], hardware = [], socials = [],
+}) {
+  const checking = { status: 'checking' };
+  return {
+    about: { 'whoami.txt': file((_, lang) => `${user}\n${tagline[lang] || ''}`.trimEnd()) },
+    projects: ghState.status === 'ok'
+      ? dir(shownRepos, (r) => r.name, repoText)
+      : { 'README.txt': file((tx) => tx[ghState.status]) },
+    services: dir(services, (s) => s.name, (s, tx, lang, i) => serviceText(s, svcState[i] ?? checking, tx, lang)),
+    minecraft: dir(minecraftServers, (s) => s.name, (s, tx, _, i) => minecraftText(s, mcState[i] ?? checking, tx)),
+    hardware: dir(hardware, (h) => h.title, (h) => `${user}@${h.title}\n${table((h.specs ?? []).map((x) => [x.label, x.value]))}`),
+    socials: dir(socials, (s) => s.platform, (s, tx) => table([[tx.platform, s.platform], ['Name', s.handle], ['URL', s.url]])),
+  };
 }

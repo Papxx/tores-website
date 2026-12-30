@@ -4,22 +4,31 @@
 // =================================================================
 import CONFIG from './config.js';
 
-// Services: pro Eintrag { status: 'checking' | 'online' | 'offline', ms }
-export const svcState = CONFIG.services.map(() => ({ status: 'checking', ms: null }));
+export const services = CONFIG.services;
+// pro Service { status: 'checking' | 'online' | 'offline', ms }
+export const svcState = services.map(() => ({ status: 'checking', ms: null }));
 
-// Minecraft: pro Server { status: 'checking' | 'online' | 'offline', data }
-// Startet leer; minecraft.js passt Länge und Inhalt an die aktuelle Serverliste an.
-export const mcState = [];
+// Aktuelle Minecraft-Server { name, host, port, stats }. Startwert ist die Config, danach pflegt minecraft.js die Liste.
+export const minecraftServers = CONFIG.minecraftServers.map((s) => ({ ...s, stats: null }));
+// pro Server { status: 'checking' | 'online' | 'offline', data }
+export const mcState = minecraftServers.map(() => ({ status: 'checking', data: null }));
 
-// GitHub: status 'loading' | 'ok' | 'error'
-export const ghState = { status: 'loading', repos: [], events: [] };
-
-// Now Playing: status 'loading' | 'playing' | 'idle' | 'error'
+// status 'loading' | 'ok' | 'error'; log = letzte Commits { sha, repo, msg, url, at };
+// history = alle bekannten Commits der letzten 30 Tage { sha, repo, at };
+// active = letzte Aktivität; at = Stand der Daten; stale = GitHub antwortet nicht
+export const ghState = { status: 'loading', repos: [], log: [], history: [], active: null, at: null, stale: false };
+// status 'loading' | 'playing' | 'idle' | 'error'
 export const npState = { status: 'loading', data: null };
 
 // Zeitpunkt der letzten vollständigen Prüfung (Date oder null)
-const checkedAt = { svc: null, mc: null };
-export const getSvcCheckedAt = () => checkedAt.svc;
-export const setSvcCheckedAt = (d) => { checkedAt.svc = d; };
-export const getMcCheckedAt = () => checkedAt.mc;
-export const setMcCheckedAt = (d) => { checkedAt.mc = d; };
+export const checkedAt = { svc: null, mc: null };
+
+// --- Kleine Abfragen, die mehrere Module brauchen ---
+export const mcAddress = (s) => `${s.host}:${s.port}`;
+
+// Spielerzahlen und Namen eines Minecraft-Servers
+export function mcPlayers(i) {
+  const p = mcState[i]?.data?.players;
+  const list = Array.isArray(p?.list) ? p.list : [];
+  return { online: p?.online ?? 0, max: p?.max ?? 0, list, names: list.map((x) => x?.name).filter(Boolean) };
+}

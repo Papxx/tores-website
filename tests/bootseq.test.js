@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { bootMode, bootLines, bootCounts } from '../src/modules/bootlogic.js';
+import { bootMode, biosLines, bootLines, bootCounts } from '../src/modules/bootlogic.js';
 
 describe('bootMode', () => {
   const m = (o) => bootMode({ seen: false, sessionBooted: false, reduceMotion: false, ...o });
@@ -12,6 +12,15 @@ describe('bootMode', () => {
   it('none with reduced motion', () => {
     expect(m({ reduceMotion: true })).toBe('none');
     expect(m({ seen: true, reduceMotion: true })).toBe('none');
+  });
+});
+
+describe('biosLines', () => {
+  it('contains brand and year', () => {
+    const lines = biosLines('Homelab', 2030);
+    expect(lines).toHaveLength(6);
+    expect(lines[0]).toBe('HOMELAB BIOS v2.6  (c) 2030');
+    expect(lines).toContain('Loading kernel 6.8.0-homelab');
   });
 });
 
